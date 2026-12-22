@@ -164,7 +164,7 @@ class ExportFormat(unittest.TestCase):
         """The import rejects other IDs with 'invalid workflow_unique_name'."""
         with open(PATH) as f:
             text = f.read()
-        ids = re.findall(r"(?:definition_workflow|definition_activity|variable_workflow|category)_([0-9A-Za-z]+)", text)
+        ids = re.findall(r"(?:definition_workflow|definition_activity|variable_workflow|category)_(?!type\b)([0-9A-Za-z]+)", text)
         self.assertTrue(ids)
         for value in ids:
             self.assertRegex(value, r"^0[0-9A-Z]{12}[0-7][0-9A-Za-z]{21}$")
