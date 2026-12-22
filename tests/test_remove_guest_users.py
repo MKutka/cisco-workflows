@@ -15,11 +15,42 @@ import subprocess
 import sys
 import unittest
 from datetime import datetime, timedelta, timezone
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = glob.glob(ROOT + "/Meraki/RemoveExpiredandInactiveGuestUsers__*/*.json")[0]
 REF = re.compile(r"\$((?:workflow|activity)\.[\w.\[\]@]+)\$")
+
+# The Cisco-managed atomics, as their definitions read in the dashboard on 2026-12-22.
+NETWORK = "/api/v1/networks/%(network)s/"
+ATOMICS = {
+    "definition_workflow_02L9TZH5W95870XebPF2g8kSyIYcawUvljX": {
+        "count": 10, "ok": 200,
+        "inputs": {"02L9TZH6C81473IDtFQ0NIzW3jmXrgchtN9": "org", "02LNK5WW0SM7R5SjIvnnytN6vYzR7wfDHeE": "tags",
+                   "02LNK5WW0RTCB1AXbOwJOBVWvUx1wdyKtkt": "filter", "02LNK5WW0SE2H1zmchhUHyfX7L0XGvKmB7W": "per_page"},
+        "call": lambda i: ("GET", "/api/v1/organizations/%s/networks?" % i["org"] + urlencode(
+            {"perPage": i["per_page"], "tags[]": i["tags"], "tagsFilterType": i["filter"]}, doseq=True)),
+        "status": "02L9TZH6C9HVU3eHnLNP91ZKEfJOnaYpBsh", "result": "02L9TZH6C8OZI7c9t9Z0h0JHAbqCc7LuTGT",
+        "error": "02L9TZH6C9OFH6vfd2aZL0UruYGmQNXc5Od"},
+    "definition_workflow_02OARCDO20ZDS23PwSRvz7FUHMIq3V7EaH8": {
+        "count": 1, "ok": 200, "inputs": {"02OARCDO210XC5MDCSiXEtxUaeCXRD1MfVY": "network"},
+        "call": lambda i: ("GET", NETWORK % i + "merakiAuthUsers"),
+        "status": "02OARCDO2138O2YCT6dMwzHT4icq3Oc0jcV", "result": "02OARCDO214S827RM6Zo6EFtv6Q79ASmzsl",
+        "error": "02OARCDO2140G3JoA6J3AdMAgjAvJdfu9PE"},
+    "definition_workflow_02OARCF4UR7IO5yokbzIcYh0kmSoFrR5QvU": {
+        "count": 4, "ok": 200,
+        "inputs": {"02OARCF4URALS0xYKIvcOZGa0SiOYngrs2E": "network", "02P69985HSLYG5NFlhRYDPA0nPDHhl2y0pk": "timespan"},
+        "call": lambda i: ("GET", NETWORK % i + "splashLoginAttempts?timespan=%(timespan)s" % i),
+        "status": "02OARCF4URC5C5GliCpNLNJedxLsOa484WE", "result": "02OARCF4URDOW2z0RG7Mdtg4gsh0M6sPpHT",
+        "error": "02OARCF4URCX45IFPZgj1eeeNAdnT1FKZrg"},
+    "definition_workflow_02OARCDQBPOCO0Hf6c9lT1vKBa6DAq0gq6e": {
+        "count": 4, "ok": 204,
+        "inputs": {"02OARCDQBPSZC2apsy54ltkgHKWYY4AvvRD": "network", "02OARCDQBPTR43an7yaMzQVSL5ITLkAjOCa": "user",
+                   "02P6996NSJ3XC4jaaMPQ3Ydy6Ri4JG9mX8g": "delete"},
+        "call": lambda i: ("DELETE", NETWORK % i + "merakiAuthUsers/%(user)s?delete=%(delete)s" % i),
+        "status": "02OARCDQBPW2G5t4l6U3515JRbokSoNfOnq", "result": "02OARCDQBPYDS2T8sm2enFhotcKevvzVgyN",
+        "error": "02OARCDQBPWU81l2vr2ZePT7tSt0U5FNlj5"},
+}
 
 RUNNER = """
 import json, sys
@@ -108,21 +139,28 @@ class Engine:
         self.values[me + "output.read_table_from_json"] = [
             {c: row[c] for c in columns} for row in json.loads(self.resolve(p["input_json"]))]
 
-    def meraki_api_request(self, a, p, me):
-        url = self.resolve(p["api_url"])
-        self.calls.append((p["api_method"], url))
-        status, body = self.api(p["api_method"], url)
-        self.values.update({me + "output.status_code": status, me + "output.response_body": json.dumps(body),
-                            me + "output.error.message": "" if status < 300 else "HTTP error"})
+    def workflow_atomic_workflow(self, a, p, me):
+        atomic = ATOMICS[p["workflow_id"]]
+        given = {name: self.resolve(p["input"]["variable_workflow_" + key]) for key, name in atomic["inputs"].items()}
+        assert len(p["input"]) == atomic["count"] and p["continue_on_failure"]
+        method, url = atomic["call"](given)
+        self.calls.append((method, url))
+        status, body = self.api(method, url)
+        ok = status == atomic["ok"]
+        for name, value in (("status", status), ("result", json.dumps(body) if ok else ""), ("error", "" if ok else "HTTP error")):
+            self.values[me + "output.variable_workflow_" + atomic[name]] = value
 
     def python3_script(self, a, p, me):
-        names = [q["script_query_name"] for q in p["script_queries"]]
+        types = {q["script_query_name"]: q["script_query_type"] for q in p["script_queries"]}
+        names = list(types)
         text = lambda v: str(v).lower() if isinstance(v, bool) else str(v)
         job = {"argv": ["script"] + [text(self.resolve(v)) for v in p["script_arguments"]], "script": p["script"], "names": names}
         run = subprocess.run([sys.executable, "-c", RUNNER], input=json.dumps(job), capture_output=True, text=True)
         if run.returncode:
             raise AssertionError(run.stderr)
         for name, value in json.loads(run.stdout).items():
+            if types[name] == "array":
+                value = json.loads(value)
             self.values[me + "output.script_queries." + name] = value
 
 

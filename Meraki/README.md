@@ -25,6 +25,19 @@ The Meraki user list has no last-login field, so the workflow uses the network's
 
 The guest loses access to the tagged network. Meraki also deletes the account if no other network in the organization uses it. This cannot be undone. At most 500 guests per network are removed in one run.
 
+### API calls
+
+Every Meraki call goes through a Cisco-managed atomic, with no generic API requests.
+
+| Step | Atomic |
+|---|---|
+| Get Networks With the Tag | Meraki - Get Organization Networks |
+| Get Meraki Auth Users | Meraki - Get Network Meraki Auth Users |
+| Get Splash Logins | Meraki - Get Network Splash Login Attempts |
+| Remove Guest User | Meraki - Delete Network Meraki Auth User |
+
+`tests/test_system_atomics.py` fails if a workflow in this repository uses a generic request that is not listed there as having no system atomic.
+
 ### Outputs
 
 `Result` holds the report. `Status Code` is 200 when everything worked and 207 when some networks or removals failed, with details in `Error Message`. `Users Flagged` and `Users Removed` hold the counts. The report contains guest names and email addresses.

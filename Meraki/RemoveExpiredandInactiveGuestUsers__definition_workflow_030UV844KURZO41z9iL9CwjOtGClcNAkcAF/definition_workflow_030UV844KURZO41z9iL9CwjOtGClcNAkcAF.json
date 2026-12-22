@@ -227,7 +227,7 @@
               "skip_execution": false,
               "description": "Rejects empty or out-of-range inputs before any API call. An empty tag must never match every network.",
               "action_timeout": 180,
-              "script": "import sys\nfrom urllib.parse import quote\n\nif len(sys.argv) != 4:\n    inputError, tag, days = \"Organization ID, Network Tag and Inactive Days are all required.\", \"\", 0\nelse:\n    org, tag, days_text = (value.strip() for value in sys.argv[1:4])\n    inputError = \"ok\"\n    try:\n        days = int(days_text)\n    except ValueError:\n        days = -1\n    if not org.isdigit():\n        inputError = \"Organization ID must be a number.\"\n    elif not tag or any(c.isspace() or c == \",\" for c in tag):\n        inputError = \"Network Tag must be exactly one tag, without spaces or commas.\"\n    elif not 0 <= days <= 90:\n        inputError = \"Inactive Days must be from 0 to 90.\"\n\ntagEncoded = quote(tag, safe=\"\")\ntimespan = str(max(days, 1) * 86400)\n",
+              "script": "import json\nimport sys\n\nif len(sys.argv) != 4:\n    inputError, tag, days = \"Organization ID, Network Tag and Inactive Days are all required.\", \"\", 0\nelse:\n    org, tag, days_text = (value.strip() for value in sys.argv[1:4])\n    inputError = \"ok\"\n    try:\n        days = int(days_text)\n    except ValueError:\n        days = -1\n    if not org.isdigit():\n        inputError = \"Organization ID must be a number.\"\n    elif not tag or any(c.isspace() or c == \",\" for c in tag):\n        inputError = \"Network Tag must be exactly one tag, without spaces or commas.\"\n    elif not 0 <= days <= 90:\n        inputError = \"Inactive Days must be from 0 to 90.\"\n\ntagList = json.dumps([tag])\ntimespan = str(max(days, 1) * 86400)\n",
               "script_arguments": [
                 "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru$",
                 "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84JUHEGP5A76tRLsgHxhSrN3CRgKZt$",
@@ -240,9 +240,9 @@
                   "script_query_type": "string"
                 },
                 {
-                  "script_query": "tagEncoded",
-                  "script_query_name": "tagEncoded",
-                  "script_query_type": "string"
+                  "script_query": "tagList",
+                  "script_query_name": "tagList",
+                  "script_query_type": "array"
                 },
                 {
                   "script_query": "timespan",
@@ -354,25 +354,40 @@
         "actions": [
           {
             "unique_name": "definition_activity_030UV88FV8ADX1Hwoz1OqfZRBTUfdJBJTPs",
-            "name": "Generic Meraki API Request",
+            "name": "Meraki - Get Organization Networks",
             "title": "Get Networks With the Tag",
-            "type": "meraki.api_request",
-            "base_type": "activity",
+            "type": "workflow.atomic_workflow",
+            "base_type": "subworkflow",
             "properties": {
               "continue_on_failure": true,
               "display_name": "Get Networks With the Tag",
               "skip_execution": false,
-              "description": "Lists networks that carry the tag.\nhttps://developer.cisco.com/meraki/api-v1/get-organization-networks/",
-              "action_timeout": 180,
-              "api_body": "",
-              "api_method": "GET",
-              "api_url": "/api/v1/organizations/$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru$/networks?perPage=1000&tags%5B%5D=$activity.definition_activity_030UV87EKDU3M0HBoAt7jSLpvS2nFY9apCY.output.script_queries.tagEncoded$&tagsFilterType=withAnyTags",
+              "description": "Lists networks that carry the tag.",
+              "atomic": {
+                "atomic_group": "Cisco Meraki",
+                "atomic_subgroup": "Networks"
+              },
+              "input": {
+                "variable_workflow_02L9TZH6C81473IDtFQ0NIzW3jmXrgchtN9": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru$",
+                "variable_workflow_02LEUL5GOHN9T53T7jFQx3T2Yo04p5Xuz0r": false,
+                "variable_workflow_02LNK5WW0RD2A20mG7v1G7gsyE2N2RrKdQd": "",
+                "variable_workflow_02LNK5WW0RTCB1AXbOwJOBVWvUx1wdyKtkt": "withAnyTags",
+                "variable_workflow_02LNK5WW0S5E21Q9biFSXTiLbHr7cWP2K7y": "",
+                "variable_workflow_02LNK5WW0SE2H1zmchhUHyfX7L0XGvKmB7W": 1000,
+                "variable_workflow_02LNK5WW0SM7R5SjIvnnytN6vYzR7wfDHeE": "$activity.definition_activity_030UV87EKDU3M0HBoAt7jSLpvS2nFY9apCY.output.script_queries.tagList$",
+                "variable_workflow_02LNK5WW0STMX38BXiY2IvPQoHQliJHSCgE": [],
+                "variable_workflow_02LNK5WW0T0NX26NyApdlTn355uYJwcQGqW": "",
+                "variable_workflow_02LNK5WW0T92U1HJd1sxzFrmVvwxy7NVaQn": ""
+              },
               "runtime_user": {
                 "target_default": true
               },
               "target": {
+                "target_type": "meraki.endpoint",
                 "use_workflow_target": true
-              }
+              },
+              "workflow_id": "definition_workflow_02L9TZH5W95870XebPF2g8kSyIYcawUvljX",
+              "workflow_name": "Meraki - Get Organization Networks"
             },
             "object_type": "definition_activity"
           },
@@ -401,7 +416,7 @@
                   "display_name": "No, Stop",
                   "skip_execution": false,
                   "condition": {
-                    "left_operand": "$activity.definition_activity_030UV88FV8ADX1Hwoz1OqfZRBTUfdJBJTPs.output.status_code$",
+                    "left_operand": "$activity.definition_activity_030UV88FV8ADX1Hwoz1OqfZRBTUfdJBJTPs.output.variable_workflow_02L9TZH6C9HVU3eHnLNP91ZKEfJOnaYpBsh$",
                     "operator": "ne",
                     "right_operand": 200
                   }
@@ -421,7 +436,7 @@
                       "variables_to_update": [
                         {
                           "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85R80NY81MijjaNI2TOHTqFubbAU11$",
-                          "variable_value_new": "$activity.definition_activity_030UV88FV8ADX1Hwoz1OqfZRBTUfdJBJTPs.output.status_code$"
+                          "variable_value_new": "$activity.definition_activity_030UV88FV8ADX1Hwoz1OqfZRBTUfdJBJTPs.output.variable_workflow_02L9TZH6C9HVU3eHnLNP91ZKEfJOnaYpBsh$"
                         },
                         {
                           "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85TBV4PZ1Dg0qrUc3pgG3mSDmb8IeI$",
@@ -429,7 +444,7 @@
                         },
                         {
                           "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV864ZZ52Z3i1jRR1gwBCAMyfIZwyhSf$",
-                          "variable_value_new": "$activity.definition_activity_030UV88FV8ADX1Hwoz1OqfZRBTUfdJBJTPs.output.error.message$"
+                          "variable_value_new": "$activity.definition_activity_030UV88FV8ADX1Hwoz1OqfZRBTUfdJBJTPs.output.variable_workflow_02L9TZH6C9OFH6vfd2aZL0UruYGmQNXc5Od$"
                         },
                         {
                           "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85CYLF5P3LLK7RsaelhffXVbySNmNp$",
@@ -473,7 +488,7 @@
               "script": "import json\nimport sys\n\nif len(sys.argv) != 3:\n    raise ValueError(\"Expected the tag and the list of networks.\")\n\ntag = sys.argv[1].strip()\nmatches = [\n    {\"id\": n[\"id\"], \"name\": n[\"name\"]}\n    for n in json.loads(sys.argv[2])\n    if tag in (n.get(\"tags\") or [])\n]\nnetworksJson = json.dumps(matches)\nnetworkCount = len(matches)\n",
               "script_arguments": [
                 "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84JUHEGP5A76tRLsgHxhSrN3CRgKZt$",
-                "$activity.definition_activity_030UV88FV8ADX1Hwoz1OqfZRBTUfdJBJTPs.output.response_body$"
+                "$activity.definition_activity_030UV88FV8ADX1Hwoz1OqfZRBTUfdJBJTPs.output.variable_workflow_02L9TZH6C8OZI7c9t9Z0h0JHAbqCc7LuTGT$"
               ],
               "script_queries": [
                 {
@@ -635,49 +650,64 @@
             "actions": [
               {
                 "unique_name": "definition_activity_030UV8AYML4M014EKjCQF0e3EqruM9EUkt9",
-                "name": "Generic Meraki API Request",
+                "name": "Meraki - Get Network Meraki Auth Users",
                 "title": "Get Meraki Auth Users",
-                "type": "meraki.api_request",
-                "base_type": "activity",
+                "type": "workflow.atomic_workflow",
+                "base_type": "subworkflow",
                 "properties": {
                   "continue_on_failure": true,
                   "display_name": "Get Meraki Auth Users",
                   "skip_execution": false,
-                  "description": "Reads the list shown under Network-wide > Configure > Users.\nhttps://developer.cisco.com/meraki/api-v1/get-network-meraki-auth-users/",
-                  "action_timeout": 180,
-                  "api_body": "",
-                  "api_method": "GET",
-                  "api_url": "/api/v1/networks/$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].id$/merakiAuthUsers",
+                  "description": "Reads the list shown under Network-wide > Configure > Users.",
+                  "atomic": {
+                    "atomic_group": "Cisco Meraki",
+                    "atomic_subgroup": "Networks"
+                  },
+                  "input": {
+                    "variable_workflow_02OARCDO210XC5MDCSiXEtxUaeCXRD1MfVY": "$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].id$"
+                  },
                   "runtime_user": {
                     "target_default": true
                   },
                   "target": {
+                    "target_type": "meraki.endpoint",
                     "use_workflow_target": true
-                  }
+                  },
+                  "workflow_id": "definition_workflow_02OARCDO20ZDS23PwSRvz7FUHMIq3V7EaH8",
+                  "workflow_name": "Meraki - Get Network Meraki Auth Users"
                 },
                 "object_type": "definition_activity"
               },
               {
                 "unique_name": "definition_activity_030UV8B3IK4BM1PjuTiLtK5RFpwHYL2Wowr",
-                "name": "Generic Meraki API Request",
+                "name": "Meraki - Get Network Splash Login Attempts",
                 "title": "Get Splash Logins",
-                "type": "meraki.api_request",
-                "base_type": "activity",
+                "type": "workflow.atomic_workflow",
+                "base_type": "subworkflow",
                 "properties": {
                   "continue_on_failure": true,
                   "display_name": "Get Splash Logins",
                   "skip_execution": false,
-                  "description": "The user list has no last-login field, so recent splash logins are used to judge inactivity.\nhttps://developer.cisco.com/meraki/api-v1/get-network-splash-login-attempts/",
-                  "action_timeout": 180,
-                  "api_body": "",
-                  "api_method": "GET",
-                  "api_url": "/api/v1/networks/$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].id$/splashLoginAttempts?timespan=$activity.definition_activity_030UV87EKDU3M0HBoAt7jSLpvS2nFY9apCY.output.script_queries.timespan$",
+                  "description": "The user list has no last-login field, so recent splash logins are used to judge inactivity.",
+                  "atomic": {
+                    "atomic_group": "Cisco Meraki",
+                    "atomic_subgroup": "Networks"
+                  },
+                  "input": {
+                    "variable_workflow_02OARCF4URALS0xYKIvcOZGa0SiOYngrs2E": "$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].id$",
+                    "variable_workflow_02P69985HSKEW2Ovmv73TpVylvRfGeyuLXa": "",
+                    "variable_workflow_02P69985HSL6O6l6grPf52FBTIfjaXqJ0Sx": "",
+                    "variable_workflow_02P69985HSLYG5NFlhRYDPA0nPDHhl2y0pk": "$activity.definition_activity_030UV87EKDU3M0HBoAt7jSLpvS2nFY9apCY.output.script_queries.timespan$"
+                  },
                   "runtime_user": {
                     "target_default": true
                   },
                   "target": {
+                    "target_type": "meraki.endpoint",
                     "use_workflow_target": true
-                  }
+                  },
+                  "workflow_id": "definition_workflow_02OARCF4UR7IO5yokbzIcYh0kmSoFrR5QvU",
+                  "workflow_name": "Meraki - Get Network Splash Login Attempts"
                 },
                 "object_type": "definition_activity"
               },
@@ -698,10 +728,10 @@
                     "$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].id$",
                     "$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].name$",
                     "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84MSFX0A4iWPeB4AeFAIf6CtrpgXCf$",
-                    "$activity.definition_activity_030UV8AYML4M014EKjCQF0e3EqruM9EUkt9.output.status_code$",
-                    "$activity.definition_activity_030UV8B3IK4BM1PjuTiLtK5RFpwHYL2Wowr.output.status_code$",
-                    "$activity.definition_activity_030UV8AYML4M014EKjCQF0e3EqruM9EUkt9.output.response_body$",
-                    "$activity.definition_activity_030UV8B3IK4BM1PjuTiLtK5RFpwHYL2Wowr.output.response_body$"
+                    "$activity.definition_activity_030UV8AYML4M014EKjCQF0e3EqruM9EUkt9.output.variable_workflow_02OARCDO2138O2YCT6dMwzHT4icq3Oc0jcV$",
+                    "$activity.definition_activity_030UV8B3IK4BM1PjuTiLtK5RFpwHYL2Wowr.output.variable_workflow_02OARCF4URC5C5GliCpNLNJedxLsOa484WE$",
+                    "$activity.definition_activity_030UV8AYML4M014EKjCQF0e3EqruM9EUkt9.output.variable_workflow_02OARCDO214S827RM6Zo6EFtv6Q79ASmzsl$",
+                    "$activity.definition_activity_030UV8B3IK4BM1PjuTiLtK5RFpwHYL2Wowr.output.variable_workflow_02OARCF4URDOW2z0RG7Mdtg4gsh0M6sPpHT$"
                   ],
                   "script_queries": [
                     {
@@ -831,25 +861,34 @@
                     "actions": [
                       {
                         "unique_name": "definition_activity_030UV8CJM1GZM6PkflA1M8DoJjtTOVVXtxq",
-                        "name": "Generic Meraki API Request",
+                        "name": "Meraki - Delete Network Meraki Auth User",
                         "title": "Remove Guest User",
-                        "type": "meraki.api_request",
-                        "base_type": "activity",
+                        "type": "workflow.atomic_workflow",
+                        "base_type": "subworkflow",
                         "properties": {
                           "continue_on_failure": true,
                           "display_name": "Remove Guest User",
                           "skip_execution": false,
-                          "description": "Removes the guest's access to this network, and deletes the account when no other network in the organization uses it. Running it again is safe.\nhttps://developer.cisco.com/meraki/api-v1/delete-network-meraki-auth-user/",
-                          "action_timeout": 180,
-                          "api_body": "",
-                          "api_method": "DELETE",
-                          "api_url": "/api/v1/networks/$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].id$/merakiAuthUsers/$activity.definition_activity_030UV8CBGAU0R6knOImR3e87CO4NBRcWxor.input.source_array[@].urlId$?delete=true",
+                          "description": "Removes the guest's access to this network, and deletes the account when no other network in the organization uses it.",
+                          "atomic": {
+                            "atomic_group": "Cisco Meraki",
+                            "atomic_subgroup": "Networks"
+                          },
+                          "input": {
+                            "variable_workflow_02OARCDQBPSZC2apsy54ltkgHKWYY4AvvRD": "$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].id$",
+                            "variable_workflow_02OARCDQBPTR43an7yaMzQVSL5ITLkAjOCa": "$activity.definition_activity_030UV8CBGAU0R6knOImR3e87CO4NBRcWxor.input.source_array[@].urlId$",
+                            "variable_workflow_02OARCDQBPUIW6dlmiIYRo0UydjmvEDvekB": false,
+                            "variable_workflow_02P6996NSJ3XC4jaaMPQ3Ydy6Ri4JG9mX8g": "true"
+                          },
                           "runtime_user": {
                             "target_default": true
                           },
                           "target": {
+                            "target_type": "meraki.endpoint",
                             "use_workflow_target": true
-                          }
+                          },
+                          "workflow_id": "definition_workflow_02OARCDQBPOCO0Hf6c9lT1vKBa6DAq0gq6e",
+                          "workflow_name": "Meraki - Delete Network Meraki Auth User"
                         },
                         "object_type": "definition_activity"
                       },
@@ -866,7 +905,7 @@
                           "variables_to_update": [
                             {
                               "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.local.variable_workflow_030UV87E0OAL24uadI2vfA5MOvWDYLnVMUZ$",
-                              "variable_value_new": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.local.variable_workflow_030UV87E0OAL24uadI2vfA5MOvWDYLnVMUZ$\n{\"event\":\"delete\",\"networkId\":\"$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].id$\",\"userId\":\"$activity.definition_activity_030UV8CBGAU0R6knOImR3e87CO4NBRcWxor.input.source_array[@].userId$\",\"status\":\"$activity.definition_activity_030UV8CJM1GZM6PkflA1M8DoJjtTOVVXtxq.output.status_code$\"}"
+                              "variable_value_new": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.local.variable_workflow_030UV87E0OAL24uadI2vfA5MOvWDYLnVMUZ$\n{\"event\":\"delete\",\"networkId\":\"$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].id$\",\"userId\":\"$activity.definition_activity_030UV8CBGAU0R6knOImR3e87CO4NBRcWxor.input.source_array[@].userId$\",\"status\":\"$activity.definition_activity_030UV8CJM1GZM6PkflA1M8DoJjtTOVVXtxq.output.variable_workflow_02OARCDQBPW2G5t4l6U3515JRbokSoNfOnq$\"}"
                             }
                           ]
                         },
@@ -1091,5 +1130,17 @@
       "category_type": "custom",
       "object_type": "category"
     }
-  }
+  },
+  "atomic_workflows": [
+    "definition_workflow_02L9TZH5W95870XebPF2g8kSyIYcawUvljX",
+    "definition_workflow_02OARCDO20ZDS23PwSRvz7FUHMIq3V7EaH8",
+    "definition_workflow_02OARCF4UR7IO5yokbzIcYh0kmSoFrR5QvU",
+    "definition_workflow_02OARCDQBPOCO0Hf6c9lT1vKBa6DAq0gq6e"
+  ],
+  "dependent_workflows": [
+    "definition_workflow_02L9TZH5W95870XebPF2g8kSyIYcawUvljX",
+    "definition_workflow_02OARCDO20ZDS23PwSRvz7FUHMIq3V7EaH8",
+    "definition_workflow_02OARCF4UR7IO5yokbzIcYh0kmSoFrR5QvU",
+    "definition_workflow_02OARCDQBPOCO0Hf6c9lT1vKBa6DAq0gq6e"
+  ]
 }
