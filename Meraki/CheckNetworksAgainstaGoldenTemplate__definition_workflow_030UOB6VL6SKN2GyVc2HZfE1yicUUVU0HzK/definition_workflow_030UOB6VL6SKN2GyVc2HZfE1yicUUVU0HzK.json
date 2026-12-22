@@ -1,0 +1,2235 @@
+{
+  "workflow": {
+    "unique_name": "definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK",
+    "name": "Check Networks Against a Golden Template",
+    "title": "Check Networks Against a Golden Template",
+    "type": "generic.workflow",
+    "base_type": "workflow",
+    "variables": [
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "input",
+          "name": "Organization Name or ID",
+          "type": "datatype.string",
+          "description": "Name or ID of the Meraki organization. Names must match exactly, including upper and lower case. The workflow target must have full access to it.",
+          "is_required": true,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UOB6VLBKBV6B4yk1O3rOX8MeBa7lAPXk",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "input",
+          "name": "Golden Template Name or ID",
+          "type": "datatype.string",
+          "description": "Name or ID of the Meraki configuration template that holds the golden config. Names must match exactly, including upper and lower case.",
+          "is_required": true,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UOB6VLC23Y2jHMrEyycfcnVjDW8jxUTO",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "input",
+          "name": "Network Tag",
+          "type": "datatype.string",
+          "description": "Only networks that carry exactly this tag are checked. One tag, case-sensitive. Example: golden-check",
+          "is_required": true,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UOB6VLCD7W2D2o6LchqBGUGz75ABqr2F",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.boolean",
+        "properties": {
+          "value": true,
+          "scope": "input",
+          "name": "Check Firewall Rules",
+          "type": "datatype.boolean",
+          "description": "True compares the appliance layer 3 and layer 7 firewall rules.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_030UOB6VLCKT908QBzG69g7Ls2CV1bUjHwg",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.boolean",
+        "properties": {
+          "value": true,
+          "scope": "input",
+          "name": "Check Switch Ports",
+          "type": "datatype.boolean",
+          "description": "True compares every switch with the template's switch profile for the same model.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_030UOB6VLCQ2Q32MVxJw1e6Tf3SEEjOZES1",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.boolean",
+        "properties": {
+          "value": false,
+          "scope": "input",
+          "name": "Check SSIDs",
+          "type": "datatype.boolean",
+          "description": "True compares the SSID settings. Meraki includes Wi-Fi passwords in the SSID data, so they will be visible in this workflow's run history. The report never shows them.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_030UOB6VLCVBU08I3KFfDFoUaPxiDDR6aGX",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "output",
+          "name": "Result",
+          "type": "datatype.string",
+          "description": "Compliance report: a summary per network, then every difference found.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UOB6VLD01I03pxoLzDbumYiOlPkqPjEv",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "output",
+          "name": "Status Code",
+          "type": "datatype.string",
+          "description": "200 when every check could be made, even if differences were found. 207 when some settings could not be read, otherwise the code of the failure that stopped the run.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UOB6VLD5WQ5iYp8H3Nt0nDZshrSUegv0",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "output",
+          "name": "Status Message",
+          "type": "datatype.string",
+          "description": "One-line summary of the run.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UOB6VLDAE85wDBqRIaeDUGupqELUtkkQ",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "output",
+          "name": "Error Message",
+          "type": "datatype.string",
+          "description": "Details of anything that could not be read. Empty when nothing failed.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UOB6VLDEQ83A8jC3HlkU4DozOIRIosss",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.integer",
+        "properties": {
+          "value": 0,
+          "scope": "output",
+          "name": "Networks Checked",
+          "type": "datatype.integer",
+          "description": "Number of networks with the tag.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_030UOB6VLDIRD0rzPVj6GpJHmpSAR6c6rY3",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.integer",
+        "properties": {
+          "value": 0,
+          "scope": "output",
+          "name": "Networks With Differences",
+          "type": "datatype.integer",
+          "description": "Number of networks that differ from the golden template.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_030UOB6VLDMMJ3Gahz7lg2wRwR2bpXvTXsL",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.integer",
+        "properties": {
+          "value": 0,
+          "scope": "output",
+          "name": "Differences Found",
+          "type": "datatype.integer",
+          "description": "Total number of differences in all networks.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_030UOB6VLDQUC3zjOrilr8khpgusGEJrMvN",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "local",
+          "name": "Golden Config",
+          "type": "datatype.string",
+          "description": "Settings read from the golden template, one JSON object per line. Holds no passwords.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UOB6VLDX686V0z7QY8xXxdkA8ECtHo2S",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "local",
+          "name": "Run Log",
+          "type": "datatype.string",
+          "description": "Working record of the run, one JSON object per line. The report is built from it.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UOB6VLE10142mZmwUKWBzJYsiCmRmWx8",
+        "object_type": "variable_workflow"
+      }
+    ],
+    "properties": {
+      "atomic": {
+        "is_atomic": false
+      },
+      "delete_workflow_instance": false,
+      "description": "Compares every network that has a given tag with a Meraki configuration template (the golden config) and reports what differs. It only reads settings and never changes anything.\n\nFirewall rules: appliance layer 3 rules, including their order, and layer 7 rules.\nSwitch ports: each switch is compared with the template's switch profile for the same model. If the template has several profiles for that model, the closest one is used and named in the report.\nSSIDs: off by default. Meraki includes Wi-Fi passwords in the SSID data, so turning this on makes them visible in the run history.\n\nNetworks do not have to be bound to the template. Port names, port tags, rule comments and Wi-Fi passwords are not compared.\nUp to 50 switches are checked per network.\n\nPrerequisites: a Meraki target with full access to the organization, a configuration template with the golden config, and a tag on the networks to check.",
+      "display_name": "Check Networks Against a Golden Template",
+      "runtime_user": {
+        "target_default": true
+      },
+      "target": {
+        "target_type": "meraki.endpoint",
+        "specify_on_workflow_start": true
+      }
+    },
+    "object_type": "definition_workflow",
+    "actions": [
+      {
+        "unique_name": "definition_activity_030UOB6VLHT8V2DAS7TovZqutu8JhJ7m1nd",
+        "name": "Group",
+        "title": "Validate Inputs",
+        "type": "logic.group",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "Validate Inputs",
+          "skip_execution": false,
+          "description": "Stop early when an input is missing.",
+          "display_as_suggestion": false
+        },
+        "object_type": "definition_activity",
+        "actions": [
+          {
+            "unique_name": "definition_activity_030UOB6VLGMHN6lW0Y0J3A55wT0yig1ZNfh",
+            "name": "Execute Python Script",
+            "title": "Check Inputs",
+            "type": "python3.script",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Check Inputs",
+              "skip_execution": false,
+              "description": "Rejects empty inputs before any API call. An empty tag must never match every network.",
+              "action_timeout": 180,
+              "script": "import json\nimport sys\n\nif len(sys.argv) != 7:\n    inputError, tag = \"Organization, Golden Template and Network Tag are all required.\", \"\"\nelse:\n    org, template, tag = (value.strip() for value in sys.argv[1:4])\n    inputError = \"ok\"\n    if not org:\n        inputError = \"Organization Name or ID is required.\"\n    elif not template:\n        inputError = \"Golden Template Name or ID is required.\"\n    elif not tag or any(c.isspace() or c == \",\" for c in tag):\n        inputError = \"Network Tag must be exactly one tag, without spaces or commas.\"\n    elif not any(value.strip().lower() == \"true\" for value in sys.argv[4:7]):\n        inputError = \"Turn on at least one check.\"\n\ntagList = json.dumps([tag])\n",
+              "script_arguments": [
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLBKBV6B4yk1O3rOX8MeBa7lAPXk$",
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLC23Y2jHMrEyycfcnVjDW8jxUTO$",
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLCD7W2D2o6LchqBGUGz75ABqr2F$",
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLCKT908QBzG69g7Ls2CV1bUjHwg$",
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLCQ2Q32MVxJw1e6Tf3SEEjOZES1$",
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLCVBU08I3KFfDFoUaPxiDDR6aGX$"
+              ],
+              "script_queries": [
+                {
+                  "script_query": "inputError",
+                  "script_query_name": "inputError",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "tagList",
+                  "script_query_name": "tagList",
+                  "script_query_type": "array"
+                }
+              ]
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UOB6VLHNVB1KM1TUFjznqpGg5OYSA5BI",
+            "name": "Condition Block",
+            "title": "Are the Inputs Valid?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Are the Inputs Valid?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UOB6VLHGCE6kiPpHDzlaMCThOYdN8g8Y",
+                "name": "Condition Branch",
+                "title": "No, Stop",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "No, Stop",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UOB6VLGMHN6lW0Y0J3A55wT0yig1ZNfh.output.script_queries.inputError$",
+                    "operator": "ne",
+                    "right_operand": "ok"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UOB6VLGZES2jpswbAPC9UyajiPOnvhhj",
+                    "name": "Set Variables",
+                    "title": "Set Failure Outputs",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Set Failure Outputs",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLD5WQ5iYp8H3Nt0nDZshrSUegv0$",
+                          "variable_value_new": "400"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLDAE85wDBqRIaeDUGupqELUtkkQ$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLGMHN6lW0Y0J3A55wT0yig1ZNfh.output.script_queries.inputError$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLDEQ83A8jC3HlkU4DozOIRIosss$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLGMHN6lW0Y0J3A55wT0yig1ZNfh.output.script_queries.inputError$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLD01I03pxoLzDbumYiOlPkqPjEv$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLGMHN6lW0Y0J3A55wT0yig1ZNfh.output.script_queries.inputError$"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLH89N2XbuCSF0519nuixSVo8oyA",
+                    "name": "Completed",
+                    "title": "Stop the Run",
+                    "type": "logic.completed",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Stop the Run",
+                      "skip_execution": false,
+                      "completion_type": "failed-completed",
+                      "result_message": "$activity.definition_activity_030UOB6VLGMHN6lW0Y0J3A55wT0yig1ZNfh.output.script_queries.inputError$"
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "unique_name": "definition_activity_030UOB6VLL99I5WbNBf3MP8mvMJjuiZ0C7l",
+        "name": "Group",
+        "title": "Find the Organization",
+        "type": "logic.group",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "Find the Organization",
+          "skip_execution": false,
+          "display_as_suggestion": false
+        },
+        "object_type": "definition_activity",
+        "actions": [
+          {
+            "unique_name": "definition_activity_030UOB6VLI68464bMwrsq203wkDjCsvVSjR",
+            "name": "Meraki - Get Organization By Name or ID",
+            "title": "Get Organization",
+            "type": "workflow.sub_workflow",
+            "base_type": "subworkflow",
+            "properties": {
+              "continue_on_failure": true,
+              "display_name": "Get Organization",
+              "skip_execution": false,
+              "description": "Looks up the organization by name or ID. The name must match exactly.",
+              "input": {
+                "variable_workflow_02M605GTHU5L72i8goD4nuYixYOvQEFV7rN": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLBKBV6B4yk1O3rOX8MeBa7lAPXk$",
+                "variable_workflow_02M605GTI1LUG737lDLyzxnE9jwENJNQ08W": false
+              },
+              "runtime_user": {
+                "target_default": true
+              },
+              "target": {
+                "target_type": "meraki.endpoint",
+                "use_workflow_target": true
+              },
+              "workflow_id": "definition_workflow_02M605GS81XN44qr4RBWrJ6Zazk7k0ArIYX",
+              "workflow_name": "Meraki - Get Organization By Name or ID"
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UOB6VLKABK1RahUtC2PUKGR2RGJyBZZx",
+            "name": "Execute Python Script",
+            "title": "Choose the Organization ID",
+            "type": "python3.script",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Choose the Organization ID",
+              "skip_execution": false,
+              "description": "Accepts the organization only when the lookup clearly found it.",
+              "action_timeout": 180,
+              "script": "import sys\n\nif len(sys.argv) != 5:\n    raise ValueError(\"Expected 4 arguments.\")\n\nwanted, status, found, message = (value.strip() for value in sys.argv[1:5])\norganizationId, lookupError, lookupCode = \"\", \"ok\", \"200\"\nif status != \"200\" or not found.isdigit():\n    lookupCode = status if status not in (\"\", \"0\", \"200\") else \"404\"\n    lookupError = \"Could not find the organization %s. Names are case-sensitive. %s\" % (wanted, message)\nelif wanted.isdigit() and found != wanted:\n    lookupCode = \"400\"\n    lookupError = \"%s is the name of an organization with a different ID. Enter that organization's ID instead.\" % wanted\nelse:\n    organizationId = found\n",
+              "script_arguments": [
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLBKBV6B4yk1O3rOX8MeBa7lAPXk$",
+                "$activity.definition_activity_030UOB6VLI68464bMwrsq203wkDjCsvVSjR.output.variable_workflow_02M605GTHEWOW4TGG1xjMEivKqrrMbc2hM3$",
+                "$activity.definition_activity_030UOB6VLI68464bMwrsq203wkDjCsvVSjR.output.variable_workflow_02M605GTJITQP1fcLQlR8CLYAHoMomGWZvE$",
+                "$activity.definition_activity_030UOB6VLI68464bMwrsq203wkDjCsvVSjR.output.variable_workflow_02M626PI3Q2OV0mssfVdKVoL7b05VXvEYFK$"
+              ],
+              "script_queries": [
+                {
+                  "script_query": "organizationId",
+                  "script_query_name": "organizationId",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "lookupError",
+                  "script_query_name": "lookupError",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "lookupCode",
+                  "script_query_name": "lookupCode",
+                  "script_query_type": "string"
+                }
+              ]
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UOB6VLL4G00GAyxqfoNDfNFwjo9HC2CD",
+            "name": "Condition Block",
+            "title": "Was the Organization Found?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Was the Organization Found?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UOB6VLKZ6O3FfpWfU4qlQVNG6Y0hWdXX",
+                "name": "Condition Branch",
+                "title": "No, Stop",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "No, Stop",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UOB6VLKABK1RahUtC2PUKGR2RGJyBZZx.output.script_queries.lookupError$",
+                    "operator": "ne",
+                    "right_operand": "ok"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UOB6VLKNOM5s5VKj74BGa9CEkrhTSqEi",
+                    "name": "Set Variables",
+                    "title": "Set Failure Outputs",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Set Failure Outputs",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLD5WQ5iYp8H3Nt0nDZshrSUegv0$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLKABK1RahUtC2PUKGR2RGJyBZZx.output.script_queries.lookupCode$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLDAE85wDBqRIaeDUGupqELUtkkQ$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLKABK1RahUtC2PUKGR2RGJyBZZx.output.script_queries.lookupError$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLDEQ83A8jC3HlkU4DozOIRIosss$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLKABK1RahUtC2PUKGR2RGJyBZZx.output.script_queries.lookupError$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLD01I03pxoLzDbumYiOlPkqPjEv$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLKABK1RahUtC2PUKGR2RGJyBZZx.output.script_queries.lookupError$"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLKUD96P01ZHkTh4ns1z5DBR558p",
+                    "name": "Completed",
+                    "title": "Stop the Run",
+                    "type": "logic.completed",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Stop the Run",
+                      "skip_execution": false,
+                      "completion_type": "failed-completed",
+                      "result_message": "$activity.definition_activity_030UOB6VLKABK1RahUtC2PUKGR2RGJyBZZx.output.script_queries.lookupError$"
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "unique_name": "definition_activity_030UOB6VLN3CF3yPyNOJD9RMbxWzMUPMpcX",
+        "name": "Group",
+        "title": "Find the Golden Template",
+        "type": "logic.group",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "Find the Golden Template",
+          "skip_execution": false,
+          "display_as_suggestion": false
+        },
+        "object_type": "definition_activity",
+        "actions": [
+          {
+            "unique_name": "definition_activity_030UOB6VLLLRI64G73mcquNVHI6vNLMkBnL",
+            "name": "Meraki - Get Organization Config Templates",
+            "title": "Get Configuration Templates",
+            "type": "workflow.atomic_workflow",
+            "base_type": "subworkflow",
+            "properties": {
+              "continue_on_failure": true,
+              "display_name": "Get Configuration Templates",
+              "skip_execution": false,
+              "description": "Lists the organization's configuration templates.",
+              "input": {
+                "variable_workflow_02LO4XQ0BBZWG3yxs7stSHWzJSjpLLoMJqg": "$activity.definition_activity_030UOB6VLKABK1RahUtC2PUKGR2RGJyBZZx.output.script_queries.organizationId$"
+              },
+              "runtime_user": {
+                "target_default": true
+              },
+              "target": {
+                "target_type": "meraki.endpoint",
+                "use_workflow_target": true
+              },
+              "workflow_id": "definition_workflow_02LO4XQ0BBV9S72cwjCGdhDolGmWSj7PSa8",
+              "workflow_name": "Meraki - Get Organization Config Templates",
+              "atomic": {
+                "atomic_group": "Cisco Meraki",
+                "atomic_subgroup": "Organizations"
+              }
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UOB6VLMFOK5gPUnlQARKfEEOUTsiryyj",
+            "name": "Execute Python Script",
+            "title": "Choose the Golden Template",
+            "type": "python3.script",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Choose the Golden Template",
+              "skip_execution": false,
+              "description": "Finds exactly one template by ID or name.",
+              "action_timeout": 180,
+              "script": "import json\nimport sys\n\nif len(sys.argv) != 5:\n    raise ValueError(\"Expected 4 arguments.\")\n\nwanted, status, body, message = (value.strip() for value in sys.argv[1:5])\ntemplateId, templateInfo, templateError, templateCode = \"\", \"{}\", \"ok\", \"200\"\ntry:\n    templates = json.loads(body) if status == \"200\" else None\nexcept ValueError:\n    templates = None\n\nif not isinstance(templates, list):\n    templateCode = status if status not in (\"\", \"0\", \"200\") else \"502\"\n    templateError = \"Could not list the configuration templates. %s\" % message\nelse:\n    matches = [t for t in templates if t.get(\"id\") == wanted] or [t for t in templates if t.get(\"name\") == wanted]\n    if len(matches) == 1:\n        templateId = matches[0][\"id\"]\n        templateInfo = json.dumps({\"id\": templateId, \"name\": matches[0].get(\"name\") or templateId,\n                                   \"productTypes\": matches[0].get(\"productTypes\") or []})\n    elif matches:\n        templateCode = \"400\"\n        templateError = \"%d templates are named %s. Enter the template's ID instead.\" % (len(matches), wanted)\n    else:\n        templateCode = \"404\"\n        templateError = \"No configuration template is named %s. Names are case-sensitive. Found: %s\" % (\n            wanted, \", \".join(str(t.get(\"name\")) for t in templates[:20]) or \"none\")\n",
+              "script_arguments": [
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLC23Y2jHMrEyycfcnVjDW8jxUTO$",
+                "$activity.definition_activity_030UOB6VLLLRI64G73mcquNVHI6vNLMkBnL.output.variable_workflow_02LO4XQ0BC27S0MWJILkNdWPnmUQcccMZ7r$",
+                "$activity.definition_activity_030UOB6VLLLRI64G73mcquNVHI6vNLMkBnL.output.variable_workflow_02LO4XQ0BC4J46DG9z7GvZ0GK74t20F8pnO$",
+                "$activity.definition_activity_030UOB6VLLLRI64G73mcquNVHI6vNLMkBnL.output.variable_workflow_02LO4XQ0BC3RC6mTc6xxp9XgARF8A5UnTrz$"
+              ],
+              "script_queries": [
+                {
+                  "script_query": "templateId",
+                  "script_query_name": "templateId",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "templateInfo",
+                  "script_query_name": "templateInfo",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "templateError",
+                  "script_query_name": "templateError",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "templateCode",
+                  "script_query_name": "templateCode",
+                  "script_query_type": "string"
+                }
+              ]
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UOB6VLMZIL7JxtWWMc1pRAJv7giuN2hS",
+            "name": "Condition Block",
+            "title": "Was the Template Found?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Was the Template Found?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UOB6VLMVKH5yZMPWot0uJVtUZoCZh0k6",
+                "name": "Condition Branch",
+                "title": "No, Stop",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "No, Stop",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UOB6VLMFOK5gPUnlQARKfEEOUTsiryyj.output.script_queries.templateError$",
+                    "operator": "ne",
+                    "right_operand": "ok"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UOB6VLMN6Y4dbWITWVid0QZlTMxDhICr",
+                    "name": "Set Variables",
+                    "title": "Set Failure Outputs",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Set Failure Outputs",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLD5WQ5iYp8H3Nt0nDZshrSUegv0$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLMFOK5gPUnlQARKfEEOUTsiryyj.output.script_queries.templateCode$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLDAE85wDBqRIaeDUGupqELUtkkQ$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLMFOK5gPUnlQARKfEEOUTsiryyj.output.script_queries.templateError$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLDEQ83A8jC3HlkU4DozOIRIosss$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLMFOK5gPUnlQARKfEEOUTsiryyj.output.script_queries.templateError$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLD01I03pxoLzDbumYiOlPkqPjEv$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLMFOK5gPUnlQARKfEEOUTsiryyj.output.script_queries.templateError$"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLMRIA7gZTua8paCXsOkO8DrM5Fy",
+                    "name": "Completed",
+                    "title": "Stop the Run",
+                    "type": "logic.completed",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Stop the Run",
+                      "skip_execution": false,
+                      "completion_type": "failed-completed",
+                      "result_message": "$activity.definition_activity_030UOB6VLMFOK5gPUnlQARKfEEOUTsiryyj.output.script_queries.templateError$"
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "unique_name": "definition_activity_030UOB6VLP0EW1hKnDF5sMwcxgsRcpmSR01",
+        "name": "Group",
+        "title": "Find Tagged Networks",
+        "type": "logic.group",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "Find Tagged Networks",
+          "skip_execution": false,
+          "display_as_suggestion": false
+        },
+        "object_type": "definition_activity",
+        "actions": [
+          {
+            "unique_name": "definition_activity_030UOB6VLND906Sz43EsDmsF3p4gBHjuzbF",
+            "name": "Meraki - Get Organization Networks",
+            "title": "Get Networks With the Tag",
+            "type": "workflow.atomic_workflow",
+            "base_type": "subworkflow",
+            "properties": {
+              "continue_on_failure": true,
+              "display_name": "Get Networks With the Tag",
+              "skip_execution": false,
+              "description": "Lists networks that carry the tag.",
+              "input": {
+                "variable_workflow_02L9TZH6C81473IDtFQ0NIzW3jmXrgchtN9": "$activity.definition_activity_030UOB6VLKABK1RahUtC2PUKGR2RGJyBZZx.output.script_queries.organizationId$",
+                "variable_workflow_02LEUL5GOHN9T53T7jFQx3T2Yo04p5Xuz0r": false,
+                "variable_workflow_02LNK5WW0RD2A20mG7v1G7gsyE2N2RrKdQd": "",
+                "variable_workflow_02LNK5WW0RTCB1AXbOwJOBVWvUx1wdyKtkt": "withAnyTags",
+                "variable_workflow_02LNK5WW0S5E21Q9biFSXTiLbHr7cWP2K7y": "",
+                "variable_workflow_02LNK5WW0SE2H1zmchhUHyfX7L0XGvKmB7W": 1000,
+                "variable_workflow_02LNK5WW0SM7R5SjIvnnytN6vYzR7wfDHeE": "$activity.definition_activity_030UOB6VLGMHN6lW0Y0J3A55wT0yig1ZNfh.output.script_queries.tagList$",
+                "variable_workflow_02LNK5WW0STMX38BXiY2IvPQoHQliJHSCgE": [],
+                "variable_workflow_02LNK5WW0T0NX26NyApdlTn355uYJwcQGqW": "",
+                "variable_workflow_02LNK5WW0T92U1HJd1sxzFrmVvwxy7NVaQn": ""
+              },
+              "runtime_user": {
+                "target_default": true
+              },
+              "target": {
+                "target_type": "meraki.endpoint",
+                "use_workflow_target": true
+              },
+              "workflow_id": "definition_workflow_02L9TZH5W95870XebPF2g8kSyIYcawUvljX",
+              "workflow_name": "Meraki - Get Organization Networks",
+              "atomic": {
+                "atomic_group": "Cisco Meraki",
+                "atomic_subgroup": "Networks"
+              }
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UOB6VLO81K34NfyMIgbTmYi1jimiwR6M",
+            "name": "Execute Python Script",
+            "title": "Plan the Checks",
+            "type": "python3.script",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Plan the Checks",
+              "skip_execution": false,
+              "description": "Keeps networks with exactly this tag and decides which checks apply to each one.",
+              "action_timeout": 180,
+              "script": "import json\nimport sys\n\nif len(sys.argv) != 9:\n    raise ValueError(\"Expected 8 arguments.\")\n\ntag, template_text, firewall, ports, ssids, status, body, message = (value.strip() for value in sys.argv[1:9])\ntemplate = json.loads(template_text)\nCHECKS = [(\"firewall\", firewall, \"appliance\"), (\"ports\", ports, \"switch\"), (\"ssids\", ssids, \"wireless\")]\nplanError, planCode, rows, events = \"ok\", \"200\", [], []\nreading = {\"firewall\": \"no\", \"ports\": \"no\", \"ssids\": \"no\"}\n\ntry:\n    networks = json.loads(body) if status == \"200\" else None\nexcept ValueError:\n    networks = None\n\nif not isinstance(networks, list):\n    planCode = status if status not in (\"\", \"0\", \"200\") else \"502\"\n    planError = \"Could not list the networks. Check the target's access. %s\" % message\nelse:\n    networks = [n for n in networks if tag in (n.get(\"tags\") or [])]\n    if not networks:\n        planCode, planError = \"404\", \"No network has the tag %s. Tags are case-sensitive.\" % tag\n    elif len(networks) >= 1000:\n        planCode, planError = \"400\", \"1,000 or more networks have the tag %s. Use a tag with fewer networks.\" % tag\n\nif planError == \"ok\":\n    # Keeps the run log under the 1 MB limit for text variables.\n    row_limit = str(max(1, min(60, 1000 // len(networks))))\n    golden_types = template[\"productTypes\"]\n    for network in networks:\n        types = network.get(\"productTypes\") or []\n        row = {\"id\": network[\"id\"], \"name\": network[\"name\"], \"idList\": json.dumps([network[\"id\"]]), \"rowLimit\": row_limit}\n        event = {\"event\": \"network\", \"id\": network[\"id\"], \"name\": network[\"name\"]}\n        for check, wanted, product in CHECKS:\n            if wanted.lower() != \"true\":\n                answer = \"Turned off\"\n            elif product not in types:\n                answer = \"Network has no \" + product\n            elif golden_types and product not in golden_types:\n                answer = \"Template has no \" + product\n            else:\n                answer = \"yes\"\n                reading[check] = \"yes\"\n            row[check] = answer\n            event[check] = answer\n        if network.get(\"configTemplateId\") == template[\"id\"]:\n            event[\"binding\"] = \"This template\"\n        elif network.get(\"isBoundToConfigTemplate\"):\n            event[\"binding\"] = \"Another template\"\n        else:\n            event[\"binding\"] = \"None\"\n        rows.append(row)\n        events.append(event)\n\nnetworksJson = json.dumps(rows)\nplanLog = \"\\n\".join(json.dumps(event) for event in events)\nreadFirewall, readPorts, readSsids = reading[\"firewall\"], reading[\"ports\"], reading[\"ssids\"]\n",
+              "script_arguments": [
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLCD7W2D2o6LchqBGUGz75ABqr2F$",
+                "$activity.definition_activity_030UOB6VLMFOK5gPUnlQARKfEEOUTsiryyj.output.script_queries.templateInfo$",
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLCKT908QBzG69g7Ls2CV1bUjHwg$",
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLCQ2Q32MVxJw1e6Tf3SEEjOZES1$",
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLCVBU08I3KFfDFoUaPxiDDR6aGX$",
+                "$activity.definition_activity_030UOB6VLND906Sz43EsDmsF3p4gBHjuzbF.output.variable_workflow_02L9TZH6C9HVU3eHnLNP91ZKEfJOnaYpBsh$",
+                "$activity.definition_activity_030UOB6VLND906Sz43EsDmsF3p4gBHjuzbF.output.variable_workflow_02L9TZH6C8OZI7c9t9Z0h0JHAbqCc7LuTGT$",
+                "$activity.definition_activity_030UOB6VLND906Sz43EsDmsF3p4gBHjuzbF.output.variable_workflow_02L9TZH6C9OFH6vfd2aZL0UruYGmQNXc5Od$"
+              ],
+              "script_queries": [
+                {
+                  "script_query": "planError",
+                  "script_query_name": "planError",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "planCode",
+                  "script_query_name": "planCode",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "networksJson",
+                  "script_query_name": "networksJson",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "planLog",
+                  "script_query_name": "planLog",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "readFirewall",
+                  "script_query_name": "readFirewall",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "readPorts",
+                  "script_query_name": "readPorts",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "readSsids",
+                  "script_query_name": "readSsids",
+                  "script_query_type": "string"
+                }
+              ]
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UOB6VLOSAQ3Hff0woZ33DFuyTodMD9Bf",
+            "name": "Condition Block",
+            "title": "Are There Networks to Check?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Are There Networks to Check?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UOB6VLOOIF3r2fwrEtHz7FCegRKQ4Vid",
+                "name": "Condition Branch",
+                "title": "No, Stop",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "No, Stop",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UOB6VLO81K34NfyMIgbTmYi1jimiwR6M.output.script_queries.planError$",
+                    "operator": "ne",
+                    "right_operand": "ok"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UOB6VLOEGN41R78BOmEtmwziuE2ALaRf",
+                    "name": "Set Variables",
+                    "title": "Set Failure Outputs",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Set Failure Outputs",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLD5WQ5iYp8H3Nt0nDZshrSUegv0$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLO81K34NfyMIgbTmYi1jimiwR6M.output.script_queries.planCode$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLDAE85wDBqRIaeDUGupqELUtkkQ$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLO81K34NfyMIgbTmYi1jimiwR6M.output.script_queries.planError$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLDEQ83A8jC3HlkU4DozOIRIosss$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLO81K34NfyMIgbTmYi1jimiwR6M.output.script_queries.planError$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLD01I03pxoLzDbumYiOlPkqPjEv$",
+                          "variable_value_new": "$activity.definition_activity_030UOB6VLO81K34NfyMIgbTmYi1jimiwR6M.output.script_queries.planError$"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLOIB85zdmjJHvS8oH79NKTPPqvE",
+                    "name": "Completed",
+                    "title": "Stop the Run",
+                    "type": "logic.completed",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Stop the Run",
+                      "skip_execution": false,
+                      "completion_type": "failed-completed",
+                      "result_message": "$activity.definition_activity_030UOB6VLO81K34NfyMIgbTmYi1jimiwR6M.output.script_queries.planError$"
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "unique_name": "definition_activity_030UOB6VLOWIJ0TOYRjpJhLtRAL6nhXK6HC",
+            "name": "Set Variables",
+            "title": "Start the Run Log",
+            "type": "core.set_multiple_variables",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Start the Run Log",
+              "skip_execution": false,
+              "variables_to_update": [
+                {
+                  "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLE10142mZmwUKWBzJYsiCmRmWx8$",
+                  "variable_value_new": "$activity.definition_activity_030UOB6VLO81K34NfyMIgbTmYi1jimiwR6M.output.script_queries.planLog$"
+                }
+              ]
+            },
+            "object_type": "definition_activity"
+          }
+        ]
+      },
+      {
+        "unique_name": "definition_activity_030UOB6VLUO984dZd0MEdVOyMRpAjbkbo1n",
+        "name": "Group",
+        "title": "Read the Golden Template",
+        "type": "logic.group",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "Read the Golden Template",
+          "skip_execution": false,
+          "description": "Reads only what the chosen checks need.",
+          "display_as_suggestion": false
+        },
+        "object_type": "definition_activity",
+        "actions": [
+          {
+            "unique_name": "definition_activity_030UOB6VLTNEN6nJ3bL40IiGT5z64N1ya2b",
+            "name": "Condition Block",
+            "title": "Read Firewall Rules?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Read Firewall Rules?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UOB6VLTIWW6EEXjlHobLfiReO8ZmRQjy",
+                "name": "Condition Branch",
+                "title": "Yes, Read Rules",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "Yes, Read Rules",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UOB6VLO81K34NfyMIgbTmYi1jimiwR6M.output.script_queries.readFirewall$",
+                    "operator": "eq",
+                    "right_operand": "yes"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UOB6VLP92S0pGddXshTjBMggUdXYr0dX",
+                    "name": "Meraki - Get Network Appliance Firewall L3 Firewall Rules",
+                    "title": "Get Golden Layer 3 Rules",
+                    "type": "workflow.atomic_workflow",
+                    "base_type": "subworkflow",
+                    "properties": {
+                      "continue_on_failure": true,
+                      "display_name": "Get Golden Layer 3 Rules",
+                      "skip_execution": false,
+                      "description": "Reads the template's layer 3 firewall rules. A template ID is used like a network ID.",
+                      "input": {
+                        "variable_workflow_02MN4XD4FIP4W3FWhabwFykP3DiQaZHmfTR": "$activity.definition_activity_030UOB6VLMFOK5gPUnlQARKfEEOUTsiryyj.output.script_queries.templateId$"
+                      },
+                      "runtime_user": {
+                        "target_default": true
+                      },
+                      "target": {
+                        "target_type": "meraki.endpoint",
+                        "use_workflow_target": true
+                      },
+                      "workflow_id": "definition_workflow_02MN4XD4FINLC4h2i95QOdYECcfArPzx1eY",
+                      "workflow_name": "Meraki - Get Network Appliance Firewall L3 Firewall Rules",
+                      "atomic": {
+                        "atomic_group": "Cisco Meraki",
+                        "atomic_subgroup": "Appliance"
+                      }
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLQ0E80zBK1RKv4iip1h7boz7smN",
+                    "name": "Execute Python Script",
+                    "title": "Keep Layer 3 Settings",
+                    "type": "python3.script",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Keep Layer 3 Settings",
+                      "skip_execution": false,
+                      "description": "Keeps only the settings that are compared. Passwords are dropped.",
+                      "action_timeout": 180,
+                      "script": "import json\nimport sys\n\nPORT_FIELDS = [\"enabled\", \"type\", \"vlan\", \"voiceVlan\", \"allowedVlans\", \"poeEnabled\", \"rstpEnabled\", \"stpGuard\",\n               \"linkNegotiation\", \"accessPolicyType\"]\nSSID_FIELDS = [\"name\", \"enabled\", \"authMode\", \"encryptionMode\", \"wpaEncryptionMode\", \"splashPage\", \"ipAssignmentMode\",\n               \"useVlanTagging\", \"defaultVlanId\", \"vlanId\", \"visible\", \"availableOnAllAps\", \"availabilityTags\",\n               \"minBitrate\", \"bandSelection\", \"perClientBandwidthLimitUp\", \"perClientBandwidthLimitDown\",\n               \"perSsidBandwidthLimitUp\", \"perSsidBandwidthLimitDown\", \"dot11w\", \"dot11r\", \"radiusServers\",\n               \"radiusAccountingEnabled\", \"lanIsolationEnabled\", \"walledGardenEnabled\", \"walledGardenRanges\"]\nL3_FIELDS = [\"policy\", \"protocol\", \"srcCidr\", \"srcPort\", \"destCidr\", \"destPort\", \"syslogEnabled\"]\n\n\ndef tidy(value):\n    \"\"\"Return a comma-separated list in a fixed order, so that order and case do not count as differences.\"\"\"\n    return \",\".join(sorted(part.strip().lower() for part in str(value).split(\",\")))\n\n\ndef vlans(value):\n    \"\"\"Return allowed VLANs in one form. Meraki shows every VLAN as all or 1-4094.\"\"\"\n    text = tidy(value)\n    return \"all\" if text == \"1-4094\" else text\n\n\ndef simplify(part, data):\n    \"\"\"Return only the settings that are compared. Passwords never pass this point.\"\"\"\n    if part == \"l3\":\n        rules = data[\"rules\"] if isinstance(data, dict) else data\n        return [[tidy(r.get(f, \"\")) if f != \"syslogEnabled\" else bool(r.get(f)) for f in L3_FIELDS] for r in rules]\n    if part == \"l7\":\n        rules = data[\"rules\"] if isinstance(data, dict) else data\n        out = []\n        for r in rules:\n            value = r.get(\"value\")\n            if isinstance(value, dict):\n                value = value.get(\"name\") or value.get(\"id\")\n            if isinstance(value, list):\n                value = \", \".join(sorted(str(v) for v in value))\n            out.append([str(r.get(\"policy\")), str(r.get(\"type\")), str(value)])\n        return out\n    if part == \"ssids\":\n        out = {}\n        for ssid in data:\n            kept = {f: ssid[f] for f in SSID_FIELDS if ssid.get(f) is not None}\n            if \"radiusServers\" in kept:\n                kept[\"radiusServers\"] = [\"%s:%s\" % (s.get(\"host\"), s.get(\"port\")) for s in kept[\"radiusServers\"]]\n            out[str(ssid[\"number\"])] = kept\n        return out\n    return {str(p[\"portId\"]): {f: p.get(f) for f in PORT_FIELDS} for p in data}\n\n\ndef load(status, body):\n    \"\"\"Return the response, or None when the call failed.\"\"\"\n    if str(status).strip() != \"200\":\n        return None\n    try:\n        data = json.loads(body)\n    except ValueError:\n        return None\n    return data if isinstance(data, (list, dict)) else None\n\n\nif len(sys.argv) != 6:\n    raise ValueError(\"Expected 5 arguments.\")\n\npart, name, model, status, body = sys.argv[1:6]\nline = {\"part\": part, \"name\": name, \"model\": model, \"error\": \"\", \"data\": None}\ndata = load(status, body)\nif data is None:\n    line[\"error\"] = \"HTTP %s\" % (status.strip() or \"no response\")\nelse:\n    line[\"data\"] = simplify(part, data)\ngoldenLine = json.dumps(line)\n",
+                      "script_arguments": [
+                        "l3",
+                        "-",
+                        "-",
+                        "$activity.definition_activity_030UOB6VLP92S0pGddXshTjBMggUdXYr0dX.output.variable_workflow_02MN4XD4FIQOG0udjI82Gn6l19oPOym5CTt$",
+                        "$activity.definition_activity_030UOB6VLP92S0pGddXshTjBMggUdXYr0dX.output.variable_workflow_02MN4XD4FIS801gUrtzo8CEOhwoP6kzmgvY$"
+                      ],
+                      "script_queries": [
+                        {
+                          "script_query": "goldenLine",
+                          "script_query_name": "goldenLine",
+                          "script_query_type": "string"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLT92E6e7qaksIR25jODaxGQ1yip",
+                    "name": "Set Variables",
+                    "title": "Add to the Golden Config",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Add to the Golden Config",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLDX686V0z7QY8xXxdkA8ECtHo2S$",
+                          "variable_value_new": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLDX686V0z7QY8xXxdkA8ECtHo2S$\n$activity.definition_activity_030UOB6VLQ0E80zBK1RKv4iip1h7boz7smN.output.script_queries.goldenLine$"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLPF2A1ig7r0utK0R0cj1pmnaewB",
+                    "name": "Meraki - Get Network Appliance Firewall L7 Firewall Rules",
+                    "title": "Get Golden Layer 7 Rules",
+                    "type": "workflow.atomic_workflow",
+                    "base_type": "subworkflow",
+                    "properties": {
+                      "continue_on_failure": true,
+                      "display_name": "Get Golden Layer 7 Rules",
+                      "skip_execution": false,
+                      "description": "Reads the template's layer 7 firewall rules.",
+                      "input": {
+                        "variable_workflow_02OARCAX0HISO3qZ1ajX8LXecnQfDLdcNYd": "$activity.definition_activity_030UOB6VLMFOK5gPUnlQARKfEEOUTsiryyj.output.script_queries.templateId$"
+                      },
+                      "runtime_user": {
+                        "target_default": true
+                      },
+                      "target": {
+                        "target_type": "meraki.endpoint",
+                        "use_workflow_target": true
+                      },
+                      "workflow_id": "definition_workflow_02OARCAX0HDE82XNc4QCzdDuef8MjlkTP6l",
+                      "workflow_name": "Meraki - Get Network Appliance Firewall L7 Firewall Rules",
+                      "atomic": {
+                        "atomic_group": "Cisco Meraki",
+                        "atomic_subgroup": "Appliance"
+                      }
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLQGDM5XL2z9l7ExingJtqUGs843",
+                    "name": "Execute Python Script",
+                    "title": "Keep Layer 7 Settings",
+                    "type": "python3.script",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Keep Layer 7 Settings",
+                      "skip_execution": false,
+                      "description": "Keeps only the settings that are compared. Passwords are dropped.",
+                      "action_timeout": 180,
+                      "script": "import json\nimport sys\n\nPORT_FIELDS = [\"enabled\", \"type\", \"vlan\", \"voiceVlan\", \"allowedVlans\", \"poeEnabled\", \"rstpEnabled\", \"stpGuard\",\n               \"linkNegotiation\", \"accessPolicyType\"]\nSSID_FIELDS = [\"name\", \"enabled\", \"authMode\", \"encryptionMode\", \"wpaEncryptionMode\", \"splashPage\", \"ipAssignmentMode\",\n               \"useVlanTagging\", \"defaultVlanId\", \"vlanId\", \"visible\", \"availableOnAllAps\", \"availabilityTags\",\n               \"minBitrate\", \"bandSelection\", \"perClientBandwidthLimitUp\", \"perClientBandwidthLimitDown\",\n               \"perSsidBandwidthLimitUp\", \"perSsidBandwidthLimitDown\", \"dot11w\", \"dot11r\", \"radiusServers\",\n               \"radiusAccountingEnabled\", \"lanIsolationEnabled\", \"walledGardenEnabled\", \"walledGardenRanges\"]\nL3_FIELDS = [\"policy\", \"protocol\", \"srcCidr\", \"srcPort\", \"destCidr\", \"destPort\", \"syslogEnabled\"]\n\n\ndef tidy(value):\n    \"\"\"Return a comma-separated list in a fixed order, so that order and case do not count as differences.\"\"\"\n    return \",\".join(sorted(part.strip().lower() for part in str(value).split(\",\")))\n\n\ndef vlans(value):\n    \"\"\"Return allowed VLANs in one form. Meraki shows every VLAN as all or 1-4094.\"\"\"\n    text = tidy(value)\n    return \"all\" if text == \"1-4094\" else text\n\n\ndef simplify(part, data):\n    \"\"\"Return only the settings that are compared. Passwords never pass this point.\"\"\"\n    if part == \"l3\":\n        rules = data[\"rules\"] if isinstance(data, dict) else data\n        return [[tidy(r.get(f, \"\")) if f != \"syslogEnabled\" else bool(r.get(f)) for f in L3_FIELDS] for r in rules]\n    if part == \"l7\":\n        rules = data[\"rules\"] if isinstance(data, dict) else data\n        out = []\n        for r in rules:\n            value = r.get(\"value\")\n            if isinstance(value, dict):\n                value = value.get(\"name\") or value.get(\"id\")\n            if isinstance(value, list):\n                value = \", \".join(sorted(str(v) for v in value))\n            out.append([str(r.get(\"policy\")), str(r.get(\"type\")), str(value)])\n        return out\n    if part == \"ssids\":\n        out = {}\n        for ssid in data:\n            kept = {f: ssid[f] for f in SSID_FIELDS if ssid.get(f) is not None}\n            if \"radiusServers\" in kept:\n                kept[\"radiusServers\"] = [\"%s:%s\" % (s.get(\"host\"), s.get(\"port\")) for s in kept[\"radiusServers\"]]\n            out[str(ssid[\"number\"])] = kept\n        return out\n    return {str(p[\"portId\"]): {f: p.get(f) for f in PORT_FIELDS} for p in data}\n\n\ndef load(status, body):\n    \"\"\"Return the response, or None when the call failed.\"\"\"\n    if str(status).strip() != \"200\":\n        return None\n    try:\n        data = json.loads(body)\n    except ValueError:\n        return None\n    return data if isinstance(data, (list, dict)) else None\n\n\nif len(sys.argv) != 6:\n    raise ValueError(\"Expected 5 arguments.\")\n\npart, name, model, status, body = sys.argv[1:6]\nline = {\"part\": part, \"name\": name, \"model\": model, \"error\": \"\", \"data\": None}\ndata = load(status, body)\nif data is None:\n    line[\"error\"] = \"HTTP %s\" % (status.strip() or \"no response\")\nelse:\n    line[\"data\"] = simplify(part, data)\ngoldenLine = json.dumps(line)\n",
+                      "script_arguments": [
+                        "l7",
+                        "-",
+                        "-",
+                        "$activity.definition_activity_030UOB6VLPF2A1ig7r0utK0R0cj1pmnaewB.output.variable_workflow_02OARCAX0HL404uJDIx9UQ8pB2WxcBsBhjM$",
+                        "$activity.definition_activity_030UOB6VLPF2A1ig7r0utK0R0cj1pmnaewB.output.variable_workflow_02OARCAX0HMNK2Av69D5un3UX1hbjn6dscQ$"
+                      ],
+                      "script_queries": [
+                        {
+                          "script_query": "goldenLine",
+                          "script_query_name": "goldenLine",
+                          "script_query_type": "string"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLTE9I3F7mlu47RsYy1K16QfmuNk",
+                    "name": "Set Variables",
+                    "title": "Add to the Golden Config",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Add to the Golden Config",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLDX686V0z7QY8xXxdkA8ECtHo2S$",
+                          "variable_value_new": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLDX686V0z7QY8xXxdkA8ECtHo2S$\n$activity.definition_activity_030UOB6VLQGDM5XL2z9l7ExingJtqUGs843.output.script_queries.goldenLine$"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "unique_name": "definition_activity_030UOB6VLU5723vguXet3pxhc7ghZkLa5Yo",
+            "name": "Condition Block",
+            "title": "Read Switch Ports?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Read Switch Ports?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UOB6VLU0M82VC8xnDf8VHs4JQJ8Akeub",
+                "name": "Condition Branch",
+                "title": "Yes, Read Switch Profiles",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "Yes, Read Switch Profiles",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UOB6VLO81K34NfyMIgbTmYi1jimiwR6M.output.script_queries.readPorts$",
+                    "operator": "eq",
+                    "right_operand": "yes"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UOB6VLRAQF0U5IeTWZmiFnm8qMV8QuJe",
+                    "name": "Meraki - Get Organization Config Template Switch Profiles",
+                    "title": "Get Golden Switch Profiles",
+                    "type": "workflow.atomic_workflow",
+                    "base_type": "subworkflow",
+                    "properties": {
+                      "continue_on_failure": true,
+                      "display_name": "Get Golden Switch Profiles",
+                      "skip_execution": false,
+                      "description": "Lists the template's switch profiles. Each one is for a single switch model.",
+                      "input": {
+                        "variable_workflow_02OARCK9P3PGW5bQdgehcU8UkyTEfpmOXHA": "$activity.definition_activity_030UOB6VLMFOK5gPUnlQARKfEEOUTsiryyj.output.script_queries.templateId$",
+                        "variable_workflow_02OARCK9P3OP42mLNIFGQCxezh1CPpNpRgG": "$activity.definition_activity_030UOB6VLKABK1RahUtC2PUKGR2RGJyBZZx.output.script_queries.organizationId$"
+                      },
+                      "runtime_user": {
+                        "target_default": true
+                      },
+                      "target": {
+                        "target_type": "meraki.endpoint",
+                        "use_workflow_target": true
+                      },
+                      "workflow_id": "definition_workflow_02OARCK9P3MDS6fp2DVaeaI3aETmGTlRjfj",
+                      "workflow_name": "Meraki - Get Organization Config Template Switch Profiles",
+                      "atomic": {
+                        "atomic_group": "Cisco Meraki",
+                        "atomic_subgroup": "Switch"
+                      }
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLRPLS1tcWtAJ0hK4RcVeSPPTAZE",
+                    "name": "Execute Python Script",
+                    "title": "List Switch Profiles",
+                    "type": "python3.script",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "List Switch Profiles",
+                      "skip_execution": false,
+                      "description": "Prepares the profiles for the loop.",
+                      "action_timeout": 180,
+                      "script": "import json\nimport sys\n\nif len(sys.argv) != 3:\n    raise ValueError(\"Expected 2 arguments.\")\n\nstatus, body = sys.argv[1].strip(), sys.argv[2]\ntry:\n    profiles = json.loads(body) if status == \"200\" else None\nexcept ValueError:\n    profiles = None\n\nerror = \"\" if isinstance(profiles, list) else \"HTTP %s\" % (status or \"no response\")\nrows = [\n    {\"id\": str(p[\"switchProfileId\"]), \"name\": str(p.get(\"name\") or p[\"switchProfileId\"]), \"model\": str(model)}\n    for p in (profiles or [])\n    for model in (p[\"model\"] if isinstance(p.get(\"model\"), list) else [p.get(\"model\")])\n]\nprofilesJson = json.dumps(rows)\ngoldenLine = json.dumps({\"part\": \"profiles\", \"error\": error})\n",
+                      "script_arguments": [
+                        "$activity.definition_activity_030UOB6VLRAQF0U5IeTWZmiFnm8qMV8QuJe.output.variable_workflow_02OARCK9P3R0G6FjsuxPA0uLfCjRKzvStGx$",
+                        "$activity.definition_activity_030UOB6VLRAQF0U5IeTWZmiFnm8qMV8QuJe.output.variable_workflow_02OARCK9P3TBS3haxKmjvC7mlOQhcawZ6A9$"
+                      ],
+                      "script_queries": [
+                        {
+                          "script_query": "profilesJson",
+                          "script_query_name": "profilesJson",
+                          "script_query_type": "string"
+                        },
+                        {
+                          "script_query": "goldenLine",
+                          "script_query_name": "goldenLine",
+                          "script_query_type": "string"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLTSR75zdVJg4GkFRMCI2xM1CEMD",
+                    "name": "Set Variables",
+                    "title": "Add to the Golden Config",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Add to the Golden Config",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLDX686V0z7QY8xXxdkA8ECtHo2S$",
+                          "variable_value_new": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLDX686V0z7QY8xXxdkA8ECtHo2S$\n$activity.definition_activity_030UOB6VLRPLS1tcWtAJ0hK4RcVeSPPTAZE.output.script_queries.goldenLine$"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLRXIE5eTp1jrHiX6zXRD5pr6eK3",
+                    "name": "Read Table from JSON",
+                    "title": "Read Switch Profiles Into a Table",
+                    "type": "corejava.read_table_from_json",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Read Switch Profiles Into a Table",
+                      "skip_execution": false,
+                      "description": "One row per switch profile.",
+                      "action_timeout": 180,
+                      "input_json": "$activity.definition_activity_030UOB6VLRPLS1tcWtAJ0hK4RcVeSPPTAZE.output.script_queries.profilesJson$",
+                      "jsonpath_query": "$.*",
+                      "persist_output": false,
+                      "populate_columns": false,
+                      "table_columns": [
+                        {
+                          "column_name": "id",
+                          "column_type": "string"
+                        },
+                        {
+                          "column_name": "name",
+                          "column_type": "string"
+                        },
+                        {
+                          "column_name": "model",
+                          "column_type": "string"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLS5390jma8P54F9QXB4SqfZDTUi",
+                    "name": "For Each",
+                    "title": "For Each Switch Profile",
+                    "type": "logic.for_each",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "For Each Switch Profile",
+                      "skip_execution": false,
+                      "description": "Read the ports of one switch profile at a time.",
+                      "source_array": "$activity.definition_activity_030UOB6VLRXIE5eTp1jrHiX6zXRD5pr6eK3.output.read_table_from_json$"
+                    },
+                    "object_type": "definition_activity",
+                    "actions": [
+                      {
+                        "unique_name": "definition_activity_030UOB6VLSEDX1WgVZGuFZ3sdBchjxNUf4V",
+                        "name": "Meraki - Get Organization Config Template Switch Profile Ports",
+                        "title": "Get Golden Switch Ports",
+                        "type": "workflow.atomic_workflow",
+                        "base_type": "subworkflow",
+                        "properties": {
+                          "continue_on_failure": true,
+                          "display_name": "Get Golden Switch Ports",
+                          "skip_execution": false,
+                          "description": "Reads the ports of this switch profile.",
+                          "input": {
+                            "variable_workflow_02OARCKAETMSW4nWnDBwfjPx6VPwUk2PLqi": "$activity.definition_activity_030UOB6VLMFOK5gPUnlQARKfEEOUTsiryyj.output.script_queries.templateId$",
+                            "variable_workflow_02OARCKAETM142hxuzXsXhlDYrQ306yClkU": "$activity.definition_activity_030UOB6VLKABK1RahUtC2PUKGR2RGJyBZZx.output.script_queries.organizationId$",
+                            "variable_workflow_02OARCKAETNKO19tIWgBsK6DUgdAreA2j7H": "$activity.definition_activity_030UOB6VLS5390jma8P54F9QXB4SqfZDTUi.input.source_array[@].id$"
+                          },
+                          "runtime_user": {
+                            "target_default": true
+                          },
+                          "target": {
+                            "target_type": "meraki.endpoint",
+                            "use_workflow_target": true
+                          },
+                          "workflow_id": "definition_workflow_02OARCKAETI682ZUqra01JfLARXxM2Bzlf4",
+                          "workflow_name": "Meraki - Get Organization Config Template Switch Profile Ports",
+                          "atomic": {
+                            "atomic_group": "Cisco Meraki",
+                            "atomic_subgroup": "Switch"
+                          }
+                        },
+                        "object_type": "definition_activity"
+                      },
+                      {
+                        "unique_name": "definition_activity_030UOB6VLSUQ60j9cR4SWNOu3O6RcaIEyBT",
+                        "name": "Execute Python Script",
+                        "title": "Keep Port Settings",
+                        "type": "python3.script",
+                        "base_type": "activity",
+                        "properties": {
+                          "continue_on_failure": false,
+                          "display_name": "Keep Port Settings",
+                          "skip_execution": false,
+                          "description": "Keeps only the settings that are compared. Passwords are dropped.",
+                          "action_timeout": 180,
+                          "script": "import json\nimport sys\n\nPORT_FIELDS = [\"enabled\", \"type\", \"vlan\", \"voiceVlan\", \"allowedVlans\", \"poeEnabled\", \"rstpEnabled\", \"stpGuard\",\n               \"linkNegotiation\", \"accessPolicyType\"]\nSSID_FIELDS = [\"name\", \"enabled\", \"authMode\", \"encryptionMode\", \"wpaEncryptionMode\", \"splashPage\", \"ipAssignmentMode\",\n               \"useVlanTagging\", \"defaultVlanId\", \"vlanId\", \"visible\", \"availableOnAllAps\", \"availabilityTags\",\n               \"minBitrate\", \"bandSelection\", \"perClientBandwidthLimitUp\", \"perClientBandwidthLimitDown\",\n               \"perSsidBandwidthLimitUp\", \"perSsidBandwidthLimitDown\", \"dot11w\", \"dot11r\", \"radiusServers\",\n               \"radiusAccountingEnabled\", \"lanIsolationEnabled\", \"walledGardenEnabled\", \"walledGardenRanges\"]\nL3_FIELDS = [\"policy\", \"protocol\", \"srcCidr\", \"srcPort\", \"destCidr\", \"destPort\", \"syslogEnabled\"]\n\n\ndef tidy(value):\n    \"\"\"Return a comma-separated list in a fixed order, so that order and case do not count as differences.\"\"\"\n    return \",\".join(sorted(part.strip().lower() for part in str(value).split(\",\")))\n\n\ndef vlans(value):\n    \"\"\"Return allowed VLANs in one form. Meraki shows every VLAN as all or 1-4094.\"\"\"\n    text = tidy(value)\n    return \"all\" if text == \"1-4094\" else text\n\n\ndef simplify(part, data):\n    \"\"\"Return only the settings that are compared. Passwords never pass this point.\"\"\"\n    if part == \"l3\":\n        rules = data[\"rules\"] if isinstance(data, dict) else data\n        return [[tidy(r.get(f, \"\")) if f != \"syslogEnabled\" else bool(r.get(f)) for f in L3_FIELDS] for r in rules]\n    if part == \"l7\":\n        rules = data[\"rules\"] if isinstance(data, dict) else data\n        out = []\n        for r in rules:\n            value = r.get(\"value\")\n            if isinstance(value, dict):\n                value = value.get(\"name\") or value.get(\"id\")\n            if isinstance(value, list):\n                value = \", \".join(sorted(str(v) for v in value))\n            out.append([str(r.get(\"policy\")), str(r.get(\"type\")), str(value)])\n        return out\n    if part == \"ssids\":\n        out = {}\n        for ssid in data:\n            kept = {f: ssid[f] for f in SSID_FIELDS if ssid.get(f) is not None}\n            if \"radiusServers\" in kept:\n                kept[\"radiusServers\"] = [\"%s:%s\" % (s.get(\"host\"), s.get(\"port\")) for s in kept[\"radiusServers\"]]\n            out[str(ssid[\"number\"])] = kept\n        return out\n    return {str(p[\"portId\"]): {f: p.get(f) for f in PORT_FIELDS} for p in data}\n\n\ndef load(status, body):\n    \"\"\"Return the response, or None when the call failed.\"\"\"\n    if str(status).strip() != \"200\":\n        return None\n    try:\n        data = json.loads(body)\n    except ValueError:\n        return None\n    return data if isinstance(data, (list, dict)) else None\n\n\nif len(sys.argv) != 6:\n    raise ValueError(\"Expected 5 arguments.\")\n\npart, name, model, status, body = sys.argv[1:6]\nline = {\"part\": part, \"name\": name, \"model\": model, \"error\": \"\", \"data\": None}\ndata = load(status, body)\nif data is None:\n    line[\"error\"] = \"HTTP %s\" % (status.strip() or \"no response\")\nelse:\n    line[\"data\"] = simplify(part, data)\ngoldenLine = json.dumps(line)\n",
+                          "script_arguments": [
+                            "ports",
+                            "$activity.definition_activity_030UOB6VLS5390jma8P54F9QXB4SqfZDTUi.input.source_array[@].name$",
+                            "$activity.definition_activity_030UOB6VLS5390jma8P54F9QXB4SqfZDTUi.input.source_array[@].model$",
+                            "$activity.definition_activity_030UOB6VLSEDX1WgVZGuFZ3sdBchjxNUf4V.output.variable_workflow_02OARCKAETPW02mYyrw5QOhTyJy7NiBnO2S$",
+                            "$activity.definition_activity_030UOB6VLSEDX1WgVZGuFZ3sdBchjxNUf4V.output.variable_workflow_02OARCKAETS7C4xE0z94wdZXk9oI7Uzm7UI$"
+                          ],
+                          "script_queries": [
+                            {
+                              "script_query": "goldenLine",
+                              "script_query_name": "goldenLine",
+                              "script_query_type": "string"
+                            }
+                          ]
+                        },
+                        "object_type": "definition_activity"
+                      },
+                      {
+                        "unique_name": "definition_activity_030UOB6VLT26V4cCk5w1E2LXKZIJADMZnHn",
+                        "name": "Set Variables",
+                        "title": "Add to the Golden Config",
+                        "type": "core.set_multiple_variables",
+                        "base_type": "activity",
+                        "properties": {
+                          "continue_on_failure": false,
+                          "display_name": "Add to the Golden Config",
+                          "skip_execution": false,
+                          "variables_to_update": [
+                            {
+                              "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLDX686V0z7QY8xXxdkA8ECtHo2S$",
+                              "variable_value_new": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLDX686V0z7QY8xXxdkA8ECtHo2S$\n$activity.definition_activity_030UOB6VLSUQ60j9cR4SWNOu3O6RcaIEyBT.output.script_queries.goldenLine$"
+                            }
+                          ]
+                        },
+                        "object_type": "definition_activity"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "unique_name": "definition_activity_030UOB6VLUKKM69qu15cijt4w0eJ7tA9H34",
+            "name": "Condition Block",
+            "title": "Read SSIDs?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Read SSIDs?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UOB6VLUG5V1NXeufcEB7mDrI2aOHLeLQ",
+                "name": "Condition Branch",
+                "title": "Yes, Read SSIDs",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "Yes, Read SSIDs",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UOB6VLO81K34NfyMIgbTmYi1jimiwR6M.output.script_queries.readSsids$",
+                    "operator": "eq",
+                    "right_operand": "yes"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UOB6VLQNYD71DoFMyizcnLwk7DjNzO7v",
+                    "name": "Meraki - Get Network Wireless SSIDs",
+                    "title": "Get Golden SSIDs",
+                    "type": "workflow.atomic_workflow",
+                    "base_type": "subworkflow",
+                    "properties": {
+                      "continue_on_failure": true,
+                      "display_name": "Get Golden SSIDs",
+                      "skip_execution": false,
+                      "description": "Reads the template's SSIDs. The response includes Wi-Fi passwords.",
+                      "input": {
+                        "variable_workflow_02LMMIX69QVB46kBQAMWGKnhDOAL96VoUNs": "$activity.definition_activity_030UOB6VLMFOK5gPUnlQARKfEEOUTsiryyj.output.script_queries.templateId$"
+                      },
+                      "runtime_user": {
+                        "target_default": true
+                      },
+                      "target": {
+                        "target_type": "meraki.endpoint",
+                        "use_workflow_target": true
+                      },
+                      "workflow_id": "definition_workflow_02LMMIX69QRG862H70cLti854jYGLC9XkXi",
+                      "workflow_name": "Meraki - Get Network Wireless SSIDs",
+                      "atomic": {
+                        "atomic_group": "Cisco Meraki",
+                        "atomic_subgroup": "Wireless"
+                      }
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLR25B319KZpsxlrjWPbVO8REaFU",
+                    "name": "Execute Python Script",
+                    "title": "Keep SSID Settings",
+                    "type": "python3.script",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Keep SSID Settings",
+                      "skip_execution": false,
+                      "description": "Keeps only the settings that are compared. Passwords are dropped.",
+                      "action_timeout": 180,
+                      "script": "import json\nimport sys\n\nPORT_FIELDS = [\"enabled\", \"type\", \"vlan\", \"voiceVlan\", \"allowedVlans\", \"poeEnabled\", \"rstpEnabled\", \"stpGuard\",\n               \"linkNegotiation\", \"accessPolicyType\"]\nSSID_FIELDS = [\"name\", \"enabled\", \"authMode\", \"encryptionMode\", \"wpaEncryptionMode\", \"splashPage\", \"ipAssignmentMode\",\n               \"useVlanTagging\", \"defaultVlanId\", \"vlanId\", \"visible\", \"availableOnAllAps\", \"availabilityTags\",\n               \"minBitrate\", \"bandSelection\", \"perClientBandwidthLimitUp\", \"perClientBandwidthLimitDown\",\n               \"perSsidBandwidthLimitUp\", \"perSsidBandwidthLimitDown\", \"dot11w\", \"dot11r\", \"radiusServers\",\n               \"radiusAccountingEnabled\", \"lanIsolationEnabled\", \"walledGardenEnabled\", \"walledGardenRanges\"]\nL3_FIELDS = [\"policy\", \"protocol\", \"srcCidr\", \"srcPort\", \"destCidr\", \"destPort\", \"syslogEnabled\"]\n\n\ndef tidy(value):\n    \"\"\"Return a comma-separated list in a fixed order, so that order and case do not count as differences.\"\"\"\n    return \",\".join(sorted(part.strip().lower() for part in str(value).split(\",\")))\n\n\ndef vlans(value):\n    \"\"\"Return allowed VLANs in one form. Meraki shows every VLAN as all or 1-4094.\"\"\"\n    text = tidy(value)\n    return \"all\" if text == \"1-4094\" else text\n\n\ndef simplify(part, data):\n    \"\"\"Return only the settings that are compared. Passwords never pass this point.\"\"\"\n    if part == \"l3\":\n        rules = data[\"rules\"] if isinstance(data, dict) else data\n        return [[tidy(r.get(f, \"\")) if f != \"syslogEnabled\" else bool(r.get(f)) for f in L3_FIELDS] for r in rules]\n    if part == \"l7\":\n        rules = data[\"rules\"] if isinstance(data, dict) else data\n        out = []\n        for r in rules:\n            value = r.get(\"value\")\n            if isinstance(value, dict):\n                value = value.get(\"name\") or value.get(\"id\")\n            if isinstance(value, list):\n                value = \", \".join(sorted(str(v) for v in value))\n            out.append([str(r.get(\"policy\")), str(r.get(\"type\")), str(value)])\n        return out\n    if part == \"ssids\":\n        out = {}\n        for ssid in data:\n            kept = {f: ssid[f] for f in SSID_FIELDS if ssid.get(f) is not None}\n            if \"radiusServers\" in kept:\n                kept[\"radiusServers\"] = [\"%s:%s\" % (s.get(\"host\"), s.get(\"port\")) for s in kept[\"radiusServers\"]]\n            out[str(ssid[\"number\"])] = kept\n        return out\n    return {str(p[\"portId\"]): {f: p.get(f) for f in PORT_FIELDS} for p in data}\n\n\ndef load(status, body):\n    \"\"\"Return the response, or None when the call failed.\"\"\"\n    if str(status).strip() != \"200\":\n        return None\n    try:\n        data = json.loads(body)\n    except ValueError:\n        return None\n    return data if isinstance(data, (list, dict)) else None\n\n\nif len(sys.argv) != 6:\n    raise ValueError(\"Expected 5 arguments.\")\n\npart, name, model, status, body = sys.argv[1:6]\nline = {\"part\": part, \"name\": name, \"model\": model, \"error\": \"\", \"data\": None}\ndata = load(status, body)\nif data is None:\n    line[\"error\"] = \"HTTP %s\" % (status.strip() or \"no response\")\nelse:\n    line[\"data\"] = simplify(part, data)\ngoldenLine = json.dumps(line)\n",
+                      "script_arguments": [
+                        "ssids",
+                        "-",
+                        "-",
+                        "$activity.definition_activity_030UOB6VLQNYD71DoFMyizcnLwk7DjNzO7v.output.variable_workflow_02LMMIX69QXMG2ri6tNXAQqU1ste74FDzqQ$",
+                        "$activity.definition_activity_030UOB6VLQNYD71DoFMyizcnLwk7DjNzO7v.output.variable_workflow_02LMMIX69QZ602injfd7jhPOkTMsZZEJyE2$"
+                      ],
+                      "script_queries": [
+                        {
+                          "script_query": "goldenLine",
+                          "script_query_name": "goldenLine",
+                          "script_query_type": "string"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLUB9S2rGADaKVS6RegtAirCctpz",
+                    "name": "Set Variables",
+                    "title": "Add to the Golden Config",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Add to the Golden Config",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLDX686V0z7QY8xXxdkA8ECtHo2S$",
+                          "variable_value_new": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLDX686V0z7QY8xXxdkA8ECtHo2S$\n$activity.definition_activity_030UOB6VLR25B319KZpsxlrjWPbVO8REaFU.output.script_queries.goldenLine$"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "unique_name": "definition_activity_030UOB6VLUUQJ4KsvCfNpk3F33OD6dyH7kQ",
+        "name": "Read Table from JSON",
+        "title": "Read Networks Into a Table",
+        "type": "corejava.read_table_from_json",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "Read Networks Into a Table",
+          "skip_execution": false,
+          "description": "One row per tagged network.",
+          "action_timeout": 180,
+          "input_json": "$activity.definition_activity_030UOB6VLO81K34NfyMIgbTmYi1jimiwR6M.output.script_queries.networksJson$",
+          "jsonpath_query": "$.*",
+          "persist_output": false,
+          "populate_columns": false,
+          "table_columns": [
+            {
+              "column_name": "id",
+              "column_type": "string"
+            },
+            {
+              "column_name": "name",
+              "column_type": "string"
+            },
+            {
+              "column_name": "idList",
+              "column_type": "string"
+            },
+            {
+              "column_name": "firewall",
+              "column_type": "string"
+            },
+            {
+              "column_name": "ports",
+              "column_type": "string"
+            },
+            {
+              "column_name": "ssids",
+              "column_type": "string"
+            },
+            {
+              "column_name": "rowLimit",
+              "column_type": "string"
+            }
+          ]
+        },
+        "object_type": "definition_activity"
+      },
+      {
+        "unique_name": "definition_activity_030UOB6VLUZN27YMjrF0SPGDDuX9lNkhER9",
+        "name": "For Each",
+        "title": "For Each Tagged Network",
+        "type": "logic.for_each",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "For Each Tagged Network",
+          "skip_execution": false,
+          "description": "Compare one network at a time. Nothing is changed.",
+          "source_array": "$activity.definition_activity_030UOB6VLUUQJ4KsvCfNpk3F33OD6dyH7kQ.output.read_table_from_json$"
+        },
+        "object_type": "definition_activity",
+        "actions": [
+          {
+            "unique_name": "definition_activity_030UOB6VLX7WM43770zwCZ8yLzXN7xKKUZQ",
+            "name": "Condition Block",
+            "title": "Compare Firewall Rules?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Compare Firewall Rules?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UOB6VLX3AM0pInjviHCDWCSN1gZeDhuj",
+                "name": "Condition Branch",
+                "title": "Yes, Compare Rules",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "Yes, Compare Rules",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UOB6VLUZN27YMjrF0SPGDDuX9lNkhER9.input.source_array[@].firewall$",
+                    "operator": "eq",
+                    "right_operand": "yes"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UOB6VLV7285steusMLe89V0pW7IX5Qi7",
+                    "name": "Meraki - Get Network Appliance Firewall L3 Firewall Rules",
+                    "title": "Get Network Layer 3 Rules",
+                    "type": "workflow.atomic_workflow",
+                    "base_type": "subworkflow",
+                    "properties": {
+                      "continue_on_failure": true,
+                      "display_name": "Get Network Layer 3 Rules",
+                      "skip_execution": false,
+                      "description": "Reads the network's layer 3 firewall rules.",
+                      "input": {
+                        "variable_workflow_02MN4XD4FIP4W3FWhabwFykP3DiQaZHmfTR": "$activity.definition_activity_030UOB6VLUZN27YMjrF0SPGDDuX9lNkhER9.input.source_array[@].id$"
+                      },
+                      "runtime_user": {
+                        "target_default": true
+                      },
+                      "target": {
+                        "target_type": "meraki.endpoint",
+                        "use_workflow_target": true
+                      },
+                      "workflow_id": "definition_workflow_02MN4XD4FINLC4h2i95QOdYECcfArPzx1eY",
+                      "workflow_name": "Meraki - Get Network Appliance Firewall L3 Firewall Rules",
+                      "atomic": {
+                        "atomic_group": "Cisco Meraki",
+                        "atomic_subgroup": "Appliance"
+                      }
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLVDL70Hk0VkQsC7q9B8ZM27x1UR",
+                    "name": "Meraki - Get Network Appliance Firewall L7 Firewall Rules",
+                    "title": "Get Network Layer 7 Rules",
+                    "type": "workflow.atomic_workflow",
+                    "base_type": "subworkflow",
+                    "properties": {
+                      "continue_on_failure": true,
+                      "display_name": "Get Network Layer 7 Rules",
+                      "skip_execution": false,
+                      "description": "Reads the network's layer 7 firewall rules.",
+                      "input": {
+                        "variable_workflow_02OARCAX0HISO3qZ1ajX8LXecnQfDLdcNYd": "$activity.definition_activity_030UOB6VLUZN27YMjrF0SPGDDuX9lNkhER9.input.source_array[@].id$"
+                      },
+                      "runtime_user": {
+                        "target_default": true
+                      },
+                      "target": {
+                        "target_type": "meraki.endpoint",
+                        "use_workflow_target": true
+                      },
+                      "workflow_id": "definition_workflow_02OARCAX0HDE82XNc4QCzdDuef8MjlkTP6l",
+                      "workflow_name": "Meraki - Get Network Appliance Firewall L7 Firewall Rules",
+                      "atomic": {
+                        "atomic_group": "Cisco Meraki",
+                        "atomic_subgroup": "Appliance"
+                      }
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLWOLR3xWtWiVPW6E9P81xUX6xtt",
+                    "name": "Execute Python Script",
+                    "title": "Compare Firewall Rules",
+                    "type": "python3.script",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Compare Firewall Rules",
+                      "skip_execution": false,
+                      "description": "Lists every setting that differs from the golden template.",
+                      "action_timeout": 180,
+                      "script": "import json\nimport re\nimport sys\nfrom collections import Counter\n\nPORT_FIELDS = [\"enabled\", \"type\", \"vlan\", \"voiceVlan\", \"allowedVlans\", \"poeEnabled\", \"rstpEnabled\", \"stpGuard\",\n               \"linkNegotiation\", \"accessPolicyType\"]\nSSID_FIELDS = [\"name\", \"enabled\", \"authMode\", \"encryptionMode\", \"wpaEncryptionMode\", \"splashPage\", \"ipAssignmentMode\",\n               \"useVlanTagging\", \"defaultVlanId\", \"vlanId\", \"visible\", \"availableOnAllAps\", \"availabilityTags\",\n               \"minBitrate\", \"bandSelection\", \"perClientBandwidthLimitUp\", \"perClientBandwidthLimitDown\",\n               \"perSsidBandwidthLimitUp\", \"perSsidBandwidthLimitDown\", \"dot11w\", \"dot11r\", \"radiusServers\",\n               \"radiusAccountingEnabled\", \"lanIsolationEnabled\", \"walledGardenEnabled\", \"walledGardenRanges\"]\nL3_FIELDS = [\"policy\", \"protocol\", \"srcCidr\", \"srcPort\", \"destCidr\", \"destPort\", \"syslogEnabled\"]\n\n\ndef tidy(value):\n    \"\"\"Return a comma-separated list in a fixed order, so that order and case do not count as differences.\"\"\"\n    return \",\".join(sorted(part.strip().lower() for part in str(value).split(\",\")))\n\n\ndef vlans(value):\n    \"\"\"Return allowed VLANs in one form. Meraki shows every VLAN as all or 1-4094.\"\"\"\n    text = tidy(value)\n    return \"all\" if text == \"1-4094\" else text\n\n\ndef simplify(part, data):\n    \"\"\"Return only the settings that are compared. Passwords never pass this point.\"\"\"\n    if part == \"l3\":\n        rules = data[\"rules\"] if isinstance(data, dict) else data\n        return [[tidy(r.get(f, \"\")) if f != \"syslogEnabled\" else bool(r.get(f)) for f in L3_FIELDS] for r in rules]\n    if part == \"l7\":\n        rules = data[\"rules\"] if isinstance(data, dict) else data\n        out = []\n        for r in rules:\n            value = r.get(\"value\")\n            if isinstance(value, dict):\n                value = value.get(\"name\") or value.get(\"id\")\n            if isinstance(value, list):\n                value = \", \".join(sorted(str(v) for v in value))\n            out.append([str(r.get(\"policy\")), str(r.get(\"type\")), str(value)])\n        return out\n    if part == \"ssids\":\n        out = {}\n        for ssid in data:\n            kept = {f: ssid[f] for f in SSID_FIELDS if ssid.get(f) is not None}\n            if \"radiusServers\" in kept:\n                kept[\"radiusServers\"] = [\"%s:%s\" % (s.get(\"host\"), s.get(\"port\")) for s in kept[\"radiusServers\"]]\n            out[str(ssid[\"number\"])] = kept\n        return out\n    return {str(p[\"portId\"]): {f: p.get(f) for f in PORT_FIELDS} for p in data}\n\n\ndef load(status, body):\n    \"\"\"Return the response, or None when the call failed.\"\"\"\n    if str(status).strip() != \"200\":\n        return None\n    try:\n        data = json.loads(body)\n    except ValueError:\n        return None\n    return data if isinstance(data, (list, dict)) else None\n\n\nif len(sys.argv) < 8 or (len(sys.argv) - 5) % 3:\n    raise ValueError(\"Unexpected number of arguments.\")\n\ncheck, network_id, row_limit, golden_text = sys.argv[1:5]\ngolden = [json.loads(line) for line in golden_text.splitlines() if line.strip()]\ndifferences, notes, errors = [], [], []\npartial = False\n\n\ndef show(value):\n    if value is None or value == \"\" or value == []:\n        return \"not set\"\n    if isinstance(value, bool):\n        return \"on\" if value else \"off\"\n    if isinstance(value, dict):\n        return \", \".join(\"%s %s\" % (k, show(v)) for k, v in sorted(value.items()))\n    if isinstance(value, list):\n        return \", \".join(str(v) for v in value)\n    return str(value)\n\n\ndef differ(where, setting, want, have):\n    differences.append([where, setting, show(want)[:160], show(have)[:160]])\n\n\ndef rule_text(part, rule):\n    if part == \"l7\":\n        return \"%s %s: %s\" % tuple(rule)\n    policy, protocol, src, src_port, dest, dest_port, syslog = rule\n    return \"%s %s from %s port %s to %s port %s%s\" % (policy, protocol, src, src_port, dest, dest_port, \", syslog\" if syslog else \"\")\n\n\ndef compare_rules(part, want, have):\n    where = \"Layer 3 rules\" if part == \"l3\" else \"Layer 7 rules\"\n    want, have = [tuple(r) for r in want], [tuple(r) for r in have]\n    missing, extra = Counter(want) - Counter(have), Counter(have) - Counter(want)\n    for rule in sorted(missing.elements(), key=want.index):\n        differ(where, \"Missing rule %d\" % (want.index(rule) + 1), rule_text(part, rule), None)\n    for rule in sorted(extra.elements(), key=have.index):\n        differ(where, \"Extra rule %d\" % (have.index(rule) + 1), None, rule_text(part, rule))\n    if part == \"l3\":\n        # Layer 3 rules are applied top down, so the order of the shared rules matters.\n        shared = Counter(want) & Counter(have)\n\n        def in_order(rules):\n            left, out = Counter(shared), []\n            for rule in rules:\n                if left[rule]:\n                    left[rule] -= 1\n                    out.append(rule)\n            return out\n\n        for a, b in zip(in_order(want), in_order(have)):\n            if a != b:\n                differ(where, \"Order, first change\", rule_text(part, a), rule_text(part, b))\n                break\n        if any(\"vlan(\" in str(value) for rule in want for value in rule):\n            notes.append(\"The golden rules use VLAN objects. They can show as different where a network lists the subnet instead.\")\n\n\ndef compare_ssids(want, have):\n    for number in sorted(set(want) | set(have), key=int):\n        a, b = want.get(number, {}), have.get(number, {})\n        if not a.get(\"enabled\") and not b.get(\"enabled\"):\n            continue\n        where = \"SSID %s (%s)\" % (number, a.get(\"name\") or b.get(\"name\"))\n        if bool(a.get(\"enabled\")) != bool(b.get(\"enabled\")):\n            differ(where, \"enabled\", bool(a.get(\"enabled\")), bool(b.get(\"enabled\")))\n            continue\n        for field in SSID_FIELDS:\n            x, y = a.get(field), b.get(field)\n            if isinstance(x, list) and isinstance(y, list) and field != \"radiusServers\":\n                x, y = sorted(x), sorted(y)\n            if show(x) != show(y):\n                differ(where, field, x, y)\n\n\ndef port_order(port):\n    return [int(t) if t.isdigit() else t for t in re.split(r\"(\\d+)\", port)]\n\n\ndef port_range(ports):\n    \"\"\"Return '1-4, 7' for a list of port IDs.\"\"\"\n    out = []\n    for port in sorted(ports, key=port_order):\n        if out and port.isdigit() and out[-1][1].isdigit() and int(port) == int(out[-1][1]) + 1:\n            out[-1][1] = port\n        else:\n            out.append([port, port])\n    return \", \".join(a if a == b else \"%s-%s\" % (a, b) for a, b in out)\n\n\ndef port_differences(want, have):\n    found = {}\n    for port in sorted(set(want) & set(have), key=port_order):\n        a, b = want[port], have[port]\n        for field in PORT_FIELDS:\n            x, y = a.get(field), b.get(field)\n            if field == \"allowedVlans\":\n                if not a.get(\"type\") == b.get(\"type\") == \"trunk\":\n                    continue\n                if x is not None and y is not None and vlans(x) == vlans(y):\n                    continue\n            if field == \"voiceVlan\" and not a.get(\"type\") == b.get(\"type\") == \"access\":\n                continue\n            if show(x) != show(y):\n                found.setdefault((field, show(x), show(y)), []).append(port)\n    return found\n\n\ndef compare_ports(profiles, switches):\n    global partial\n    switches = [s for s in switches if (s.get(\"network\") or {}).get(\"id\") == network_id]\n    if len(switches) >= 50:\n        partial = True\n        notes.append(\"Only the first 50 switches were checked.\")\n    if not switches:\n        notes.append(\"The network has no switches.\")\n    for switch in switches:\n        label = \"%s (%s)\" % (switch.get(\"name\") or switch.get(\"serial\"), switch.get(\"model\"))\n        same_model = [p for p in profiles if str(p[\"model\"]).lower() == str(switch.get(\"model\")).lower()]\n        failed = [p for p in same_model if p[\"error\"]]\n        for profile in failed:\n            errors.append(\"golden switch profile %s could not be read (%s)\" % (profile[\"name\"], profile[\"error\"]))\n        if failed:\n            continue\n        if not same_model:\n            partial = True\n            notes.append(\"%s was not checked: the template has no switch profile for this model.\" % label)\n            continue\n        have = simplify(\"ports\", switch[\"ports\"])\n        results = [(port_differences(p[\"data\"], have), p) for p in same_model]\n        found, profile = min(results, key=lambda r: sum(len(ports) for ports in r[0].values()))\n        if len(same_model) > 1:\n            notes.append(\"%s was compared with its closest profile, %s.\" % (label, profile[\"name\"]))\n        for (field, x, y), ports in found.items():\n            differ(\"%s, ports %s\" % (label, port_range(ports)), field, x, y)\n        missing = set(profile[\"data\"]) - set(have)\n        if missing:\n            differ(\"%s, ports %s\" % (label, port_range(missing)), \"port\", \"in the profile\", \"not on the switch\")\n        extra = set(have) - set(profile[\"data\"])\n        if extra:\n            notes.append(\"%s has ports that the profile does not cover: %s.\" % (label, port_range(extra)))\n\n\nargs = sys.argv[5:]\nfor part, status, body in zip(args[0::3], args[1::3], args[2::3]):\n    label = {\"l3\": \"layer 3 rules\", \"l7\": \"layer 7 rules\", \"ports\": \"switch ports\", \"ssids\": \"SSIDs\"}[part]\n    lines = [g for g in golden if g[\"part\"] == part]\n    listing = [g for g in golden if g[\"part\"] == (\"profiles\" if part == \"ports\" else part)]\n    if not listing or listing[0][\"error\"]:\n        errors.append(\"golden %s could not be read (%s)\" % (label, listing[0][\"error\"] if listing else \"no response\"))\n        continue\n    data = load(status, body)\n    if data is None:\n        errors.append(\"%s could not be read (HTTP %s)\" % (label, status.strip() or \"no response\"))\n    elif part == \"ports\":\n        compare_ports(lines, data)\n    elif part == \"ssids\":\n        compare_ssids(lines[0][\"data\"], simplify(part, data))\n    else:\n        compare_rules(part, lines[0][\"data\"], simplify(part, data))\n\nlimit = int(row_limit)\nevents = [{\"event\": \"check\", \"id\": network_id, \"check\": check, \"count\": len(differences), \"partial\": partial, \"notes\": [n[:300] for n in notes[:limit]],\n           \"errors\": sorted(set(errors))[:limit]}]\nevents += [{\"event\": \"diff\", \"id\": network_id, \"check\": check, \"row\": row} for row in differences[:limit]]\nlogLines = \"\\n\".join(json.dumps(event) for event in events)\n",
+                      "script_arguments": [
+                        "firewall",
+                        "$activity.definition_activity_030UOB6VLUZN27YMjrF0SPGDDuX9lNkhER9.input.source_array[@].id$",
+                        "$activity.definition_activity_030UOB6VLUZN27YMjrF0SPGDDuX9lNkhER9.input.source_array[@].rowLimit$",
+                        "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLDX686V0z7QY8xXxdkA8ECtHo2S$",
+                        "l3",
+                        "$activity.definition_activity_030UOB6VLV7285steusMLe89V0pW7IX5Qi7.output.variable_workflow_02MN4XD4FIQOG0udjI82Gn6l19oPOym5CTt$",
+                        "$activity.definition_activity_030UOB6VLV7285steusMLe89V0pW7IX5Qi7.output.variable_workflow_02MN4XD4FIS801gUrtzo8CEOhwoP6kzmgvY$",
+                        "l7",
+                        "$activity.definition_activity_030UOB6VLVDL70Hk0VkQsC7q9B8ZM27x1UR.output.variable_workflow_02OARCAX0HL404uJDIx9UQ8pB2WxcBsBhjM$",
+                        "$activity.definition_activity_030UOB6VLVDL70Hk0VkQsC7q9B8ZM27x1UR.output.variable_workflow_02OARCAX0HMNK2Av69D5un3UX1hbjn6dscQ$"
+                      ],
+                      "script_queries": [
+                        {
+                          "script_query": "logLines",
+                          "script_query_name": "logLines",
+                          "script_query_type": "string"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLWX400Kn6WPVjpZKzP4TitwOOj8",
+                    "name": "Set Variables",
+                    "title": "Add to the Run Log",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Add to the Run Log",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLE10142mZmwUKWBzJYsiCmRmWx8$",
+                          "variable_value_new": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLE10142mZmwUKWBzJYsiCmRmWx8$\n$activity.definition_activity_030UOB6VLWOLR3xWtWiVPW6E9P81xUX6xtt.output.script_queries.logLines$"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "unique_name": "definition_activity_030UOB6VLY7P03D70O3brQoYJzkxfFQifDt",
+            "name": "Condition Block",
+            "title": "Compare Switch Ports?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Compare Switch Ports?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UOB6VLY2XF7bfE7BKqhKzuJ8z5QtaFcb",
+                "name": "Condition Branch",
+                "title": "Yes, Compare Ports",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "Yes, Compare Ports",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UOB6VLUZN27YMjrF0SPGDDuX9lNkhER9.input.source_array[@].ports$",
+                    "operator": "eq",
+                    "right_operand": "yes"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UOB6VLVNU34XvgKjRPelKeHIpnOxtUZr",
+                    "name": "Meraki - Get Organization Switch Ports By Switch",
+                    "title": "Get Network Switch Ports",
+                    "type": "workflow.atomic_workflow",
+                    "base_type": "subworkflow",
+                    "properties": {
+                      "continue_on_failure": true,
+                      "display_name": "Get Network Switch Ports",
+                      "skip_execution": false,
+                      "description": "Reads the ports of up to 50 switches in the network.",
+                      "input": {
+                        "variable_workflow_02OARCMJKBO8G2AvMoMPvEJBFLglHUYQvgd": "$activity.definition_activity_030UOB6VLKABK1RahUtC2PUKGR2RGJyBZZx.output.script_queries.organizationId$",
+                        "variable_workflow_02P699HX6Y9IW3EV55I2srm617ofMpzcFxN": "",
+                        "variable_workflow_02P699HX6Y7ZC7QcG4OxWuIoKHW93gAOPu6": "",
+                        "variable_workflow_02P699HX6YAAO7fO1Qh9hMpPqPFpvj15yN5": "",
+                        "variable_workflow_02P699HX6YB2G2dqQ05uI2G8TbAc3vY9hAR": "[]",
+                        "variable_workflow_02P699HX6YBU81ucR6rpGIBAG2oaMJISDEZ": "",
+                        "variable_workflow_02P699HX6YCM05dklSmDjPX3ds4fwdfz2eF": "$activity.definition_activity_030UOB6VLUZN27YMjrF0SPGDDuX9lNkhER9.input.source_array[@].idList$",
+                        "variable_workflow_02P699HX6Y5O07lYzeKcKqPBjL4tZCEpLDS": "50",
+                        "variable_workflow_02P699HX6YE5K52ikK7F1dStrxMea1L1F3T": "[]",
+                        "variable_workflow_02P699HX6YEXC3QDLiWbIVSWJ12EhTnoePB": "",
+                        "variable_workflow_02P699HX6YFP457M9hP5kmLP5zsw7vlonMe": "[]",
+                        "variable_workflow_02P699HX6Y77K7Ut1K5T3oPDcOjtaF266Zk": ""
+                      },
+                      "runtime_user": {
+                        "target_default": true
+                      },
+                      "target": {
+                        "target_type": "meraki.endpoint",
+                        "use_workflow_target": true
+                      },
+                      "workflow_id": "definition_workflow_02OARCMJKBJLS5fHpKmUxq8EVFbXitEA3MI",
+                      "workflow_name": "Meraki - Get Organization Switch Ports By Switch",
+                      "atomic": {
+                        "atomic_group": "Cisco Meraki",
+                        "atomic_subgroup": "Switch"
+                      }
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLXRVM4gCd6dKAtxAwyfW6WmwaQr",
+                    "name": "Execute Python Script",
+                    "title": "Compare Switch Ports",
+                    "type": "python3.script",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Compare Switch Ports",
+                      "skip_execution": false,
+                      "description": "Lists every setting that differs from the golden template.",
+                      "action_timeout": 180,
+                      "script": "import json\nimport re\nimport sys\nfrom collections import Counter\n\nPORT_FIELDS = [\"enabled\", \"type\", \"vlan\", \"voiceVlan\", \"allowedVlans\", \"poeEnabled\", \"rstpEnabled\", \"stpGuard\",\n               \"linkNegotiation\", \"accessPolicyType\"]\nSSID_FIELDS = [\"name\", \"enabled\", \"authMode\", \"encryptionMode\", \"wpaEncryptionMode\", \"splashPage\", \"ipAssignmentMode\",\n               \"useVlanTagging\", \"defaultVlanId\", \"vlanId\", \"visible\", \"availableOnAllAps\", \"availabilityTags\",\n               \"minBitrate\", \"bandSelection\", \"perClientBandwidthLimitUp\", \"perClientBandwidthLimitDown\",\n               \"perSsidBandwidthLimitUp\", \"perSsidBandwidthLimitDown\", \"dot11w\", \"dot11r\", \"radiusServers\",\n               \"radiusAccountingEnabled\", \"lanIsolationEnabled\", \"walledGardenEnabled\", \"walledGardenRanges\"]\nL3_FIELDS = [\"policy\", \"protocol\", \"srcCidr\", \"srcPort\", \"destCidr\", \"destPort\", \"syslogEnabled\"]\n\n\ndef tidy(value):\n    \"\"\"Return a comma-separated list in a fixed order, so that order and case do not count as differences.\"\"\"\n    return \",\".join(sorted(part.strip().lower() for part in str(value).split(\",\")))\n\n\ndef vlans(value):\n    \"\"\"Return allowed VLANs in one form. Meraki shows every VLAN as all or 1-4094.\"\"\"\n    text = tidy(value)\n    return \"all\" if text == \"1-4094\" else text\n\n\ndef simplify(part, data):\n    \"\"\"Return only the settings that are compared. Passwords never pass this point.\"\"\"\n    if part == \"l3\":\n        rules = data[\"rules\"] if isinstance(data, dict) else data\n        return [[tidy(r.get(f, \"\")) if f != \"syslogEnabled\" else bool(r.get(f)) for f in L3_FIELDS] for r in rules]\n    if part == \"l7\":\n        rules = data[\"rules\"] if isinstance(data, dict) else data\n        out = []\n        for r in rules:\n            value = r.get(\"value\")\n            if isinstance(value, dict):\n                value = value.get(\"name\") or value.get(\"id\")\n            if isinstance(value, list):\n                value = \", \".join(sorted(str(v) for v in value))\n            out.append([str(r.get(\"policy\")), str(r.get(\"type\")), str(value)])\n        return out\n    if part == \"ssids\":\n        out = {}\n        for ssid in data:\n            kept = {f: ssid[f] for f in SSID_FIELDS if ssid.get(f) is not None}\n            if \"radiusServers\" in kept:\n                kept[\"radiusServers\"] = [\"%s:%s\" % (s.get(\"host\"), s.get(\"port\")) for s in kept[\"radiusServers\"]]\n            out[str(ssid[\"number\"])] = kept\n        return out\n    return {str(p[\"portId\"]): {f: p.get(f) for f in PORT_FIELDS} for p in data}\n\n\ndef load(status, body):\n    \"\"\"Return the response, or None when the call failed.\"\"\"\n    if str(status).strip() != \"200\":\n        return None\n    try:\n        data = json.loads(body)\n    except ValueError:\n        return None\n    return data if isinstance(data, (list, dict)) else None\n\n\nif len(sys.argv) < 8 or (len(sys.argv) - 5) % 3:\n    raise ValueError(\"Unexpected number of arguments.\")\n\ncheck, network_id, row_limit, golden_text = sys.argv[1:5]\ngolden = [json.loads(line) for line in golden_text.splitlines() if line.strip()]\ndifferences, notes, errors = [], [], []\npartial = False\n\n\ndef show(value):\n    if value is None or value == \"\" or value == []:\n        return \"not set\"\n    if isinstance(value, bool):\n        return \"on\" if value else \"off\"\n    if isinstance(value, dict):\n        return \", \".join(\"%s %s\" % (k, show(v)) for k, v in sorted(value.items()))\n    if isinstance(value, list):\n        return \", \".join(str(v) for v in value)\n    return str(value)\n\n\ndef differ(where, setting, want, have):\n    differences.append([where, setting, show(want)[:160], show(have)[:160]])\n\n\ndef rule_text(part, rule):\n    if part == \"l7\":\n        return \"%s %s: %s\" % tuple(rule)\n    policy, protocol, src, src_port, dest, dest_port, syslog = rule\n    return \"%s %s from %s port %s to %s port %s%s\" % (policy, protocol, src, src_port, dest, dest_port, \", syslog\" if syslog else \"\")\n\n\ndef compare_rules(part, want, have):\n    where = \"Layer 3 rules\" if part == \"l3\" else \"Layer 7 rules\"\n    want, have = [tuple(r) for r in want], [tuple(r) for r in have]\n    missing, extra = Counter(want) - Counter(have), Counter(have) - Counter(want)\n    for rule in sorted(missing.elements(), key=want.index):\n        differ(where, \"Missing rule %d\" % (want.index(rule) + 1), rule_text(part, rule), None)\n    for rule in sorted(extra.elements(), key=have.index):\n        differ(where, \"Extra rule %d\" % (have.index(rule) + 1), None, rule_text(part, rule))\n    if part == \"l3\":\n        # Layer 3 rules are applied top down, so the order of the shared rules matters.\n        shared = Counter(want) & Counter(have)\n\n        def in_order(rules):\n            left, out = Counter(shared), []\n            for rule in rules:\n                if left[rule]:\n                    left[rule] -= 1\n                    out.append(rule)\n            return out\n\n        for a, b in zip(in_order(want), in_order(have)):\n            if a != b:\n                differ(where, \"Order, first change\", rule_text(part, a), rule_text(part, b))\n                break\n        if any(\"vlan(\" in str(value) for rule in want for value in rule):\n            notes.append(\"The golden rules use VLAN objects. They can show as different where a network lists the subnet instead.\")\n\n\ndef compare_ssids(want, have):\n    for number in sorted(set(want) | set(have), key=int):\n        a, b = want.get(number, {}), have.get(number, {})\n        if not a.get(\"enabled\") and not b.get(\"enabled\"):\n            continue\n        where = \"SSID %s (%s)\" % (number, a.get(\"name\") or b.get(\"name\"))\n        if bool(a.get(\"enabled\")) != bool(b.get(\"enabled\")):\n            differ(where, \"enabled\", bool(a.get(\"enabled\")), bool(b.get(\"enabled\")))\n            continue\n        for field in SSID_FIELDS:\n            x, y = a.get(field), b.get(field)\n            if isinstance(x, list) and isinstance(y, list) and field != \"radiusServers\":\n                x, y = sorted(x), sorted(y)\n            if show(x) != show(y):\n                differ(where, field, x, y)\n\n\ndef port_order(port):\n    return [int(t) if t.isdigit() else t for t in re.split(r\"(\\d+)\", port)]\n\n\ndef port_range(ports):\n    \"\"\"Return '1-4, 7' for a list of port IDs.\"\"\"\n    out = []\n    for port in sorted(ports, key=port_order):\n        if out and port.isdigit() and out[-1][1].isdigit() and int(port) == int(out[-1][1]) + 1:\n            out[-1][1] = port\n        else:\n            out.append([port, port])\n    return \", \".join(a if a == b else \"%s-%s\" % (a, b) for a, b in out)\n\n\ndef port_differences(want, have):\n    found = {}\n    for port in sorted(set(want) & set(have), key=port_order):\n        a, b = want[port], have[port]\n        for field in PORT_FIELDS:\n            x, y = a.get(field), b.get(field)\n            if field == \"allowedVlans\":\n                if not a.get(\"type\") == b.get(\"type\") == \"trunk\":\n                    continue\n                if x is not None and y is not None and vlans(x) == vlans(y):\n                    continue\n            if field == \"voiceVlan\" and not a.get(\"type\") == b.get(\"type\") == \"access\":\n                continue\n            if show(x) != show(y):\n                found.setdefault((field, show(x), show(y)), []).append(port)\n    return found\n\n\ndef compare_ports(profiles, switches):\n    global partial\n    switches = [s for s in switches if (s.get(\"network\") or {}).get(\"id\") == network_id]\n    if len(switches) >= 50:\n        partial = True\n        notes.append(\"Only the first 50 switches were checked.\")\n    if not switches:\n        notes.append(\"The network has no switches.\")\n    for switch in switches:\n        label = \"%s (%s)\" % (switch.get(\"name\") or switch.get(\"serial\"), switch.get(\"model\"))\n        same_model = [p for p in profiles if str(p[\"model\"]).lower() == str(switch.get(\"model\")).lower()]\n        failed = [p for p in same_model if p[\"error\"]]\n        for profile in failed:\n            errors.append(\"golden switch profile %s could not be read (%s)\" % (profile[\"name\"], profile[\"error\"]))\n        if failed:\n            continue\n        if not same_model:\n            partial = True\n            notes.append(\"%s was not checked: the template has no switch profile for this model.\" % label)\n            continue\n        have = simplify(\"ports\", switch[\"ports\"])\n        results = [(port_differences(p[\"data\"], have), p) for p in same_model]\n        found, profile = min(results, key=lambda r: sum(len(ports) for ports in r[0].values()))\n        if len(same_model) > 1:\n            notes.append(\"%s was compared with its closest profile, %s.\" % (label, profile[\"name\"]))\n        for (field, x, y), ports in found.items():\n            differ(\"%s, ports %s\" % (label, port_range(ports)), field, x, y)\n        missing = set(profile[\"data\"]) - set(have)\n        if missing:\n            differ(\"%s, ports %s\" % (label, port_range(missing)), \"port\", \"in the profile\", \"not on the switch\")\n        extra = set(have) - set(profile[\"data\"])\n        if extra:\n            notes.append(\"%s has ports that the profile does not cover: %s.\" % (label, port_range(extra)))\n\n\nargs = sys.argv[5:]\nfor part, status, body in zip(args[0::3], args[1::3], args[2::3]):\n    label = {\"l3\": \"layer 3 rules\", \"l7\": \"layer 7 rules\", \"ports\": \"switch ports\", \"ssids\": \"SSIDs\"}[part]\n    lines = [g for g in golden if g[\"part\"] == part]\n    listing = [g for g in golden if g[\"part\"] == (\"profiles\" if part == \"ports\" else part)]\n    if not listing or listing[0][\"error\"]:\n        errors.append(\"golden %s could not be read (%s)\" % (label, listing[0][\"error\"] if listing else \"no response\"))\n        continue\n    data = load(status, body)\n    if data is None:\n        errors.append(\"%s could not be read (HTTP %s)\" % (label, status.strip() or \"no response\"))\n    elif part == \"ports\":\n        compare_ports(lines, data)\n    elif part == \"ssids\":\n        compare_ssids(lines[0][\"data\"], simplify(part, data))\n    else:\n        compare_rules(part, lines[0][\"data\"], simplify(part, data))\n\nlimit = int(row_limit)\nevents = [{\"event\": \"check\", \"id\": network_id, \"check\": check, \"count\": len(differences), \"partial\": partial, \"notes\": [n[:300] for n in notes[:limit]],\n           \"errors\": sorted(set(errors))[:limit]}]\nevents += [{\"event\": \"diff\", \"id\": network_id, \"check\": check, \"row\": row} for row in differences[:limit]]\nlogLines = \"\\n\".join(json.dumps(event) for event in events)\n",
+                      "script_arguments": [
+                        "ports",
+                        "$activity.definition_activity_030UOB6VLUZN27YMjrF0SPGDDuX9lNkhER9.input.source_array[@].id$",
+                        "$activity.definition_activity_030UOB6VLUZN27YMjrF0SPGDDuX9lNkhER9.input.source_array[@].rowLimit$",
+                        "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLDX686V0z7QY8xXxdkA8ECtHo2S$",
+                        "ports",
+                        "$activity.definition_activity_030UOB6VLVNU34XvgKjRPelKeHIpnOxtUZr.output.variable_workflow_02OARCMJKBUEO0x0LHJfRGcsJ2g1o2yHbIw$",
+                        "$activity.definition_activity_030UOB6VLVNU34XvgKjRPelKeHIpnOxtUZr.output.variable_workflow_02OARCMJKBVY82OPowc2r8HPtmpzjHK6zoF$"
+                      ],
+                      "script_queries": [
+                        {
+                          "script_query": "logLines",
+                          "script_query_name": "logLines",
+                          "script_query_type": "string"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLXXXT4MArH9UdvW9z1zUm7Pn1UN",
+                    "name": "Set Variables",
+                    "title": "Add to the Run Log",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Add to the Run Log",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLE10142mZmwUKWBzJYsiCmRmWx8$",
+                          "variable_value_new": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLE10142mZmwUKWBzJYsiCmRmWx8$\n$activity.definition_activity_030UOB6VLXRVM4gCd6dKAtxAwyfW6WmwaQr.output.script_queries.logLines$"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "unique_name": "definition_activity_030UOB6VLZ5E52dZR5w6Zfo4eFKLcWJlm0C",
+            "name": "Condition Block",
+            "title": "Compare SSIDs?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Compare SSIDs?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UOB6VLZ154050ZkQ8K4IGVBjXySRLNhk",
+                "name": "Condition Branch",
+                "title": "Yes, Compare SSIDs",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "Yes, Compare SSIDs",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UOB6VLUZN27YMjrF0SPGDDuX9lNkhER9.input.source_array[@].ssids$",
+                    "operator": "eq",
+                    "right_operand": "yes"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UOB6VLVU6T4o2cAVDPDzHYFjimyEYGoA",
+                    "name": "Meraki - Get Network Wireless SSIDs",
+                    "title": "Get Network SSIDs",
+                    "type": "workflow.atomic_workflow",
+                    "base_type": "subworkflow",
+                    "properties": {
+                      "continue_on_failure": true,
+                      "display_name": "Get Network SSIDs",
+                      "skip_execution": false,
+                      "description": "Reads the network's SSIDs. The response includes Wi-Fi passwords.",
+                      "input": {
+                        "variable_workflow_02LMMIX69QVB46kBQAMWGKnhDOAL96VoUNs": "$activity.definition_activity_030UOB6VLUZN27YMjrF0SPGDDuX9lNkhER9.input.source_array[@].id$"
+                      },
+                      "runtime_user": {
+                        "target_default": true
+                      },
+                      "target": {
+                        "target_type": "meraki.endpoint",
+                        "use_workflow_target": true
+                      },
+                      "workflow_id": "definition_workflow_02LMMIX69QRG862H70cLti854jYGLC9XkXi",
+                      "workflow_name": "Meraki - Get Network Wireless SSIDs",
+                      "atomic": {
+                        "atomic_group": "Cisco Meraki",
+                        "atomic_subgroup": "Wireless"
+                      }
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLYPWI08Ce4MUq344f7I6kg7PR35",
+                    "name": "Execute Python Script",
+                    "title": "Compare SSIDs",
+                    "type": "python3.script",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Compare SSIDs",
+                      "skip_execution": false,
+                      "description": "Lists every setting that differs from the golden template.",
+                      "action_timeout": 180,
+                      "script": "import json\nimport re\nimport sys\nfrom collections import Counter\n\nPORT_FIELDS = [\"enabled\", \"type\", \"vlan\", \"voiceVlan\", \"allowedVlans\", \"poeEnabled\", \"rstpEnabled\", \"stpGuard\",\n               \"linkNegotiation\", \"accessPolicyType\"]\nSSID_FIELDS = [\"name\", \"enabled\", \"authMode\", \"encryptionMode\", \"wpaEncryptionMode\", \"splashPage\", \"ipAssignmentMode\",\n               \"useVlanTagging\", \"defaultVlanId\", \"vlanId\", \"visible\", \"availableOnAllAps\", \"availabilityTags\",\n               \"minBitrate\", \"bandSelection\", \"perClientBandwidthLimitUp\", \"perClientBandwidthLimitDown\",\n               \"perSsidBandwidthLimitUp\", \"perSsidBandwidthLimitDown\", \"dot11w\", \"dot11r\", \"radiusServers\",\n               \"radiusAccountingEnabled\", \"lanIsolationEnabled\", \"walledGardenEnabled\", \"walledGardenRanges\"]\nL3_FIELDS = [\"policy\", \"protocol\", \"srcCidr\", \"srcPort\", \"destCidr\", \"destPort\", \"syslogEnabled\"]\n\n\ndef tidy(value):\n    \"\"\"Return a comma-separated list in a fixed order, so that order and case do not count as differences.\"\"\"\n    return \",\".join(sorted(part.strip().lower() for part in str(value).split(\",\")))\n\n\ndef vlans(value):\n    \"\"\"Return allowed VLANs in one form. Meraki shows every VLAN as all or 1-4094.\"\"\"\n    text = tidy(value)\n    return \"all\" if text == \"1-4094\" else text\n\n\ndef simplify(part, data):\n    \"\"\"Return only the settings that are compared. Passwords never pass this point.\"\"\"\n    if part == \"l3\":\n        rules = data[\"rules\"] if isinstance(data, dict) else data\n        return [[tidy(r.get(f, \"\")) if f != \"syslogEnabled\" else bool(r.get(f)) for f in L3_FIELDS] for r in rules]\n    if part == \"l7\":\n        rules = data[\"rules\"] if isinstance(data, dict) else data\n        out = []\n        for r in rules:\n            value = r.get(\"value\")\n            if isinstance(value, dict):\n                value = value.get(\"name\") or value.get(\"id\")\n            if isinstance(value, list):\n                value = \", \".join(sorted(str(v) for v in value))\n            out.append([str(r.get(\"policy\")), str(r.get(\"type\")), str(value)])\n        return out\n    if part == \"ssids\":\n        out = {}\n        for ssid in data:\n            kept = {f: ssid[f] for f in SSID_FIELDS if ssid.get(f) is not None}\n            if \"radiusServers\" in kept:\n                kept[\"radiusServers\"] = [\"%s:%s\" % (s.get(\"host\"), s.get(\"port\")) for s in kept[\"radiusServers\"]]\n            out[str(ssid[\"number\"])] = kept\n        return out\n    return {str(p[\"portId\"]): {f: p.get(f) for f in PORT_FIELDS} for p in data}\n\n\ndef load(status, body):\n    \"\"\"Return the response, or None when the call failed.\"\"\"\n    if str(status).strip() != \"200\":\n        return None\n    try:\n        data = json.loads(body)\n    except ValueError:\n        return None\n    return data if isinstance(data, (list, dict)) else None\n\n\nif len(sys.argv) < 8 or (len(sys.argv) - 5) % 3:\n    raise ValueError(\"Unexpected number of arguments.\")\n\ncheck, network_id, row_limit, golden_text = sys.argv[1:5]\ngolden = [json.loads(line) for line in golden_text.splitlines() if line.strip()]\ndifferences, notes, errors = [], [], []\npartial = False\n\n\ndef show(value):\n    if value is None or value == \"\" or value == []:\n        return \"not set\"\n    if isinstance(value, bool):\n        return \"on\" if value else \"off\"\n    if isinstance(value, dict):\n        return \", \".join(\"%s %s\" % (k, show(v)) for k, v in sorted(value.items()))\n    if isinstance(value, list):\n        return \", \".join(str(v) for v in value)\n    return str(value)\n\n\ndef differ(where, setting, want, have):\n    differences.append([where, setting, show(want)[:160], show(have)[:160]])\n\n\ndef rule_text(part, rule):\n    if part == \"l7\":\n        return \"%s %s: %s\" % tuple(rule)\n    policy, protocol, src, src_port, dest, dest_port, syslog = rule\n    return \"%s %s from %s port %s to %s port %s%s\" % (policy, protocol, src, src_port, dest, dest_port, \", syslog\" if syslog else \"\")\n\n\ndef compare_rules(part, want, have):\n    where = \"Layer 3 rules\" if part == \"l3\" else \"Layer 7 rules\"\n    want, have = [tuple(r) for r in want], [tuple(r) for r in have]\n    missing, extra = Counter(want) - Counter(have), Counter(have) - Counter(want)\n    for rule in sorted(missing.elements(), key=want.index):\n        differ(where, \"Missing rule %d\" % (want.index(rule) + 1), rule_text(part, rule), None)\n    for rule in sorted(extra.elements(), key=have.index):\n        differ(where, \"Extra rule %d\" % (have.index(rule) + 1), None, rule_text(part, rule))\n    if part == \"l3\":\n        # Layer 3 rules are applied top down, so the order of the shared rules matters.\n        shared = Counter(want) & Counter(have)\n\n        def in_order(rules):\n            left, out = Counter(shared), []\n            for rule in rules:\n                if left[rule]:\n                    left[rule] -= 1\n                    out.append(rule)\n            return out\n\n        for a, b in zip(in_order(want), in_order(have)):\n            if a != b:\n                differ(where, \"Order, first change\", rule_text(part, a), rule_text(part, b))\n                break\n        if any(\"vlan(\" in str(value) for rule in want for value in rule):\n            notes.append(\"The golden rules use VLAN objects. They can show as different where a network lists the subnet instead.\")\n\n\ndef compare_ssids(want, have):\n    for number in sorted(set(want) | set(have), key=int):\n        a, b = want.get(number, {}), have.get(number, {})\n        if not a.get(\"enabled\") and not b.get(\"enabled\"):\n            continue\n        where = \"SSID %s (%s)\" % (number, a.get(\"name\") or b.get(\"name\"))\n        if bool(a.get(\"enabled\")) != bool(b.get(\"enabled\")):\n            differ(where, \"enabled\", bool(a.get(\"enabled\")), bool(b.get(\"enabled\")))\n            continue\n        for field in SSID_FIELDS:\n            x, y = a.get(field), b.get(field)\n            if isinstance(x, list) and isinstance(y, list) and field != \"radiusServers\":\n                x, y = sorted(x), sorted(y)\n            if show(x) != show(y):\n                differ(where, field, x, y)\n\n\ndef port_order(port):\n    return [int(t) if t.isdigit() else t for t in re.split(r\"(\\d+)\", port)]\n\n\ndef port_range(ports):\n    \"\"\"Return '1-4, 7' for a list of port IDs.\"\"\"\n    out = []\n    for port in sorted(ports, key=port_order):\n        if out and port.isdigit() and out[-1][1].isdigit() and int(port) == int(out[-1][1]) + 1:\n            out[-1][1] = port\n        else:\n            out.append([port, port])\n    return \", \".join(a if a == b else \"%s-%s\" % (a, b) for a, b in out)\n\n\ndef port_differences(want, have):\n    found = {}\n    for port in sorted(set(want) & set(have), key=port_order):\n        a, b = want[port], have[port]\n        for field in PORT_FIELDS:\n            x, y = a.get(field), b.get(field)\n            if field == \"allowedVlans\":\n                if not a.get(\"type\") == b.get(\"type\") == \"trunk\":\n                    continue\n                if x is not None and y is not None and vlans(x) == vlans(y):\n                    continue\n            if field == \"voiceVlan\" and not a.get(\"type\") == b.get(\"type\") == \"access\":\n                continue\n            if show(x) != show(y):\n                found.setdefault((field, show(x), show(y)), []).append(port)\n    return found\n\n\ndef compare_ports(profiles, switches):\n    global partial\n    switches = [s for s in switches if (s.get(\"network\") or {}).get(\"id\") == network_id]\n    if len(switches) >= 50:\n        partial = True\n        notes.append(\"Only the first 50 switches were checked.\")\n    if not switches:\n        notes.append(\"The network has no switches.\")\n    for switch in switches:\n        label = \"%s (%s)\" % (switch.get(\"name\") or switch.get(\"serial\"), switch.get(\"model\"))\n        same_model = [p for p in profiles if str(p[\"model\"]).lower() == str(switch.get(\"model\")).lower()]\n        failed = [p for p in same_model if p[\"error\"]]\n        for profile in failed:\n            errors.append(\"golden switch profile %s could not be read (%s)\" % (profile[\"name\"], profile[\"error\"]))\n        if failed:\n            continue\n        if not same_model:\n            partial = True\n            notes.append(\"%s was not checked: the template has no switch profile for this model.\" % label)\n            continue\n        have = simplify(\"ports\", switch[\"ports\"])\n        results = [(port_differences(p[\"data\"], have), p) for p in same_model]\n        found, profile = min(results, key=lambda r: sum(len(ports) for ports in r[0].values()))\n        if len(same_model) > 1:\n            notes.append(\"%s was compared with its closest profile, %s.\" % (label, profile[\"name\"]))\n        for (field, x, y), ports in found.items():\n            differ(\"%s, ports %s\" % (label, port_range(ports)), field, x, y)\n        missing = set(profile[\"data\"]) - set(have)\n        if missing:\n            differ(\"%s, ports %s\" % (label, port_range(missing)), \"port\", \"in the profile\", \"not on the switch\")\n        extra = set(have) - set(profile[\"data\"])\n        if extra:\n            notes.append(\"%s has ports that the profile does not cover: %s.\" % (label, port_range(extra)))\n\n\nargs = sys.argv[5:]\nfor part, status, body in zip(args[0::3], args[1::3], args[2::3]):\n    label = {\"l3\": \"layer 3 rules\", \"l7\": \"layer 7 rules\", \"ports\": \"switch ports\", \"ssids\": \"SSIDs\"}[part]\n    lines = [g for g in golden if g[\"part\"] == part]\n    listing = [g for g in golden if g[\"part\"] == (\"profiles\" if part == \"ports\" else part)]\n    if not listing or listing[0][\"error\"]:\n        errors.append(\"golden %s could not be read (%s)\" % (label, listing[0][\"error\"] if listing else \"no response\"))\n        continue\n    data = load(status, body)\n    if data is None:\n        errors.append(\"%s could not be read (HTTP %s)\" % (label, status.strip() or \"no response\"))\n    elif part == \"ports\":\n        compare_ports(lines, data)\n    elif part == \"ssids\":\n        compare_ssids(lines[0][\"data\"], simplify(part, data))\n    else:\n        compare_rules(part, lines[0][\"data\"], simplify(part, data))\n\nlimit = int(row_limit)\nevents = [{\"event\": \"check\", \"id\": network_id, \"check\": check, \"count\": len(differences), \"partial\": partial, \"notes\": [n[:300] for n in notes[:limit]],\n           \"errors\": sorted(set(errors))[:limit]}]\nevents += [{\"event\": \"diff\", \"id\": network_id, \"check\": check, \"row\": row} for row in differences[:limit]]\nlogLines = \"\\n\".join(json.dumps(event) for event in events)\n",
+                      "script_arguments": [
+                        "ssids",
+                        "$activity.definition_activity_030UOB6VLUZN27YMjrF0SPGDDuX9lNkhER9.input.source_array[@].id$",
+                        "$activity.definition_activity_030UOB6VLUZN27YMjrF0SPGDDuX9lNkhER9.input.source_array[@].rowLimit$",
+                        "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLDX686V0z7QY8xXxdkA8ECtHo2S$",
+                        "ssids",
+                        "$activity.definition_activity_030UOB6VLVU6T4o2cAVDPDzHYFjimyEYGoA.output.variable_workflow_02LMMIX69QXMG2ri6tNXAQqU1ste74FDzqQ$",
+                        "$activity.definition_activity_030UOB6VLVU6T4o2cAVDPDzHYFjimyEYGoA.output.variable_workflow_02LMMIX69QZ602injfd7jhPOkTMsZZEJyE2$"
+                      ],
+                      "script_queries": [
+                        {
+                          "script_query": "logLines",
+                          "script_query_name": "logLines",
+                          "script_query_type": "string"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UOB6VLYUVD7hBf6Er3Fj8LuZbekjtxoJ",
+                    "name": "Set Variables",
+                    "title": "Add to the Run Log",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Add to the Run Log",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLE10142mZmwUKWBzJYsiCmRmWx8$",
+                          "variable_value_new": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLE10142mZmwUKWBzJYsiCmRmWx8$\n$activity.definition_activity_030UOB6VLYPWI08Ce4MUq344f7I6kg7PR35.output.script_queries.logLines$"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "unique_name": "definition_activity_030UOB6VM0SDX3vOuWcRhV2E3oMPYoffcIF",
+        "name": "Group",
+        "title": "Report",
+        "type": "logic.group",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "Report",
+          "skip_execution": false,
+          "display_as_suggestion": false
+        },
+        "object_type": "definition_activity",
+        "actions": [
+          {
+            "unique_name": "definition_activity_030UOB6VLZP030dRk4LZbRpnmuvGZFtZzFl",
+            "name": "Execute Python Script",
+            "title": "Build Report",
+            "type": "python3.script",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Build Report",
+              "skip_execution": false,
+              "description": "Turns the run log into the report.",
+              "action_timeout": 180,
+              "script": "import json\nimport sys\n\nif len(sys.argv) != 6:\n    raise ValueError(\"Expected 5 arguments.\")\n\norg, org_id, template_text, tag, log = sys.argv[1:6]\ntemplate = json.loads(template_text)\nevents = [json.loads(line) for line in log.splitlines() if line.strip()]\nnetworks = [e for e in events if e[\"event\"] == \"network\"]\nchecks = {(e[\"id\"], e[\"check\"]): e for e in events if e[\"event\"] == \"check\"}\nCHECKS = [(\"firewall\", \"Firewall rules\"), (\"ports\", \"Switch ports\"), (\"ssids\", \"SSIDs\")]\n\n\ndef cell(value):\n    return str(value).replace(\"|\", \"/\").replace(\"\\r\", \" \").replace(\"\\n\", \" \")\n\n\ndef table(header, rows):\n    return [\"| \" + \" | \".join(header) + \" |\", \"|\" + \"---|\" * len(header)] + [\n        \"| \" + \" | \".join(cell(v) for v in row) + \" |\" for row in rows]\n\n\nsummary, details, notes, errors = [], [], [], []\ndifferentCount = differenceCount = unverified = unchecked = 0\nfor network in networks:\n    answers, total, failed, compared, partial = [], 0, False, False, False\n    for check, label in CHECKS:\n        if network[check] != \"yes\":\n            answers.append(network[check])\n            continue\n        result = checks.get((network[\"id\"], check))\n        if result is None:\n            result = {\"count\": 0, \"partial\": False, \"notes\": [], \"errors\": [\"%s were not compared\" % label.lower()]}\n        total += result[\"count\"]\n        partial = partial or result[\"partial\"]\n        notes += [\"%s: %s\" % (network[\"name\"], n) for n in result[\"notes\"]]\n        errors += [\"%s: %s\" % (network[\"name\"], e) for e in result[\"errors\"]]\n        found = \"%d difference%s\" % (result[\"count\"], \"\" if result[\"count\"] == 1 else \"s\")\n        if result[\"errors\"]:\n            failed = True\n            answers.append(\"%s, could not read everything\" % found if result[\"count\"] else \"Could not read\")\n        elif result[\"count\"]:\n            answers.append(found)\n        elif result[\"partial\"]:\n            answers.append(\"Partly checked, see notes\")\n        else:\n            answers.append(\"Match\")\n        compared = True\n        shown = [e[\"row\"] for e in events if e[\"event\"] == \"diff\" and e[\"id\"] == network[\"id\"] and e[\"check\"] == check]\n        details += [[network[\"name\"]] + row for row in shown]\n        if len(shown) < result[\"count\"]:\n            details.append([network[\"name\"], label, \"%d more not listed\" % (result[\"count\"] - len(shown)), \"\", \"\"])\n    differenceCount += total\n    if total:\n        differentCount += 1\n        verdict = \"Different\"\n    elif failed:\n        unverified += 1\n        verdict = \"Could not verify\"\n    elif partial:\n        unverified += 1\n        verdict = \"Partly checked\"\n    elif compared:\n        verdict = \"Match\"\n    else:\n        unchecked += 1\n        verdict = \"Nothing to check\"\n    summary.append([network[\"name\"], verdict, network[\"binding\"]] + answers)\n\nnetworkCount = len(networks)\nstatusCode = \"207\" if errors else \"200\"\nstatusMessage = \"%d of %d networks tagged %s differ from the golden template %s, with %d differences in total.\" % (\n    differentCount, networkCount, tag, template[\"name\"], differenceCount)\nif unverified:\n    statusMessage += \" %d could not be fully checked.\" % unverified\nif unchecked:\n    statusMessage += \" %d had nothing to check.\" % unchecked\nif errors:\n    statusMessage += \" %d errors.\" % len(errors)\nerrorText = \"\\n\".join(errors)\n\norg = org.strip()\nlines = [\"# Golden template compliance\", \"\", cell(statusMessage), \"\",\n         \"Organization: \" + (org_id if org == org_id else \"%s (%s)\" % (cell(org), org_id)), \"\",\n         \"Golden template: %s (%s)\" % (cell(template[\"name\"]), template[\"id\"]), \"\"]\nlines += table([\"Network\", \"Outcome\", \"Bound to\"] + [label for _, label in CHECKS], summary)\nif details:\n    lines += [\"\", \"## Differences\", \"\"] + table([\"Network\", \"Where\", \"Setting\", \"Golden\", \"Network has\"], details)\nif notes:\n    lines += [\"\", \"## Notes\", \"\"] + [\"- \" + cell(n) for n in notes]\nif errors:\n    lines += [\"\", \"## Could not be read\", \"\"] + [\"- \" + cell(e) for e in errors]\nlines += [\"\", \"Not compared: port names, port tags, rule comments and Wi-Fi passwords. Nothing was changed.\"]\nreport = \"\\n\".join(lines)\n",
+              "script_arguments": [
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLBKBV6B4yk1O3rOX8MeBa7lAPXk$",
+                "$activity.definition_activity_030UOB6VLKABK1RahUtC2PUKGR2RGJyBZZx.output.script_queries.organizationId$",
+                "$activity.definition_activity_030UOB6VLMFOK5gPUnlQARKfEEOUTsiryyj.output.script_queries.templateInfo$",
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.input.variable_workflow_030UOB6VLCD7W2D2o6LchqBGUGz75ABqr2F$",
+                "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.local.variable_workflow_030UOB6VLE10142mZmwUKWBzJYsiCmRmWx8$"
+              ],
+              "script_queries": [
+                {
+                  "script_query": "report",
+                  "script_query_name": "report",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "statusCode",
+                  "script_query_name": "statusCode",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "statusMessage",
+                  "script_query_name": "statusMessage",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "errorText",
+                  "script_query_name": "errorText",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "networkCount",
+                  "script_query_name": "networkCount",
+                  "script_query_type": "integer"
+                },
+                {
+                  "script_query": "differentCount",
+                  "script_query_name": "differentCount",
+                  "script_query_type": "integer"
+                },
+                {
+                  "script_query": "differenceCount",
+                  "script_query_name": "differenceCount",
+                  "script_query_type": "integer"
+                }
+              ]
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UOB6VLZXZG3dTakzL6vna0wm6T0GFCV6",
+            "name": "Set Variables",
+            "title": "Set Outputs",
+            "type": "core.set_multiple_variables",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Set Outputs",
+              "skip_execution": false,
+              "variables_to_update": [
+                {
+                  "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLD01I03pxoLzDbumYiOlPkqPjEv$",
+                  "variable_value_new": "$activity.definition_activity_030UOB6VLZP030dRk4LZbRpnmuvGZFtZzFl.output.script_queries.report$"
+                },
+                {
+                  "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLD5WQ5iYp8H3Nt0nDZshrSUegv0$",
+                  "variable_value_new": "$activity.definition_activity_030UOB6VLZP030dRk4LZbRpnmuvGZFtZzFl.output.script_queries.statusCode$"
+                },
+                {
+                  "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLDAE85wDBqRIaeDUGupqELUtkkQ$",
+                  "variable_value_new": "$activity.definition_activity_030UOB6VLZP030dRk4LZbRpnmuvGZFtZzFl.output.script_queries.statusMessage$"
+                },
+                {
+                  "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLDEQ83A8jC3HlkU4DozOIRIosss$",
+                  "variable_value_new": "$activity.definition_activity_030UOB6VLZP030dRk4LZbRpnmuvGZFtZzFl.output.script_queries.errorText$"
+                },
+                {
+                  "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLDIRD0rzPVj6GpJHmpSAR6c6rY3$",
+                  "variable_value_new": "$activity.definition_activity_030UOB6VLZP030dRk4LZbRpnmuvGZFtZzFl.output.script_queries.networkCount$"
+                },
+                {
+                  "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLDMMJ3Gahz7lg2wRwR2bpXvTXsL$",
+                  "variable_value_new": "$activity.definition_activity_030UOB6VLZP030dRk4LZbRpnmuvGZFtZzFl.output.script_queries.differentCount$"
+                },
+                {
+                  "variable_to_update": "$workflow.definition_workflow_030UOB6VL6SKN2GyVc2HZfE1yicUUVU0HzK.output.variable_workflow_030UOB6VLDQUC3zjOrilr8khpgusGEJrMvN$",
+                  "variable_value_new": "$activity.definition_activity_030UOB6VLZP030dRk4LZbRpnmuvGZFtZzFl.output.script_queries.differenceCount$"
+                }
+              ]
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UOB6VM0NOJ0RGno6En50UtAexm2zH2Zx",
+            "name": "Condition Block",
+            "title": "Could Everything Be Read?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Could Everything Be Read?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UOB6VM08K169vmytmALDls8HKH1wGN6F",
+                "name": "Condition Branch",
+                "title": "Yes",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "Yes",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UOB6VLZP030dRk4LZbRpnmuvGZFtZzFl.output.script_queries.statusCode$",
+                    "operator": "eq",
+                    "right_operand": "200"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UOB6VM03W617byFtT8x5b6Y8plVOB3MK",
+                    "name": "Completed",
+                    "title": "Completed",
+                    "type": "logic.completed",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Completed",
+                      "skip_execution": false,
+                      "completion_type": "succeeded",
+                      "result_message": "$activity.definition_activity_030UOB6VLZP030dRk4LZbRpnmuvGZFtZzFl.output.script_queries.statusMessage$"
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              },
+              {
+                "unique_name": "definition_activity_030UOB6VM0J904fUR3FiOOMeOg17uPx9LbZ",
+                "name": "Condition Branch",
+                "title": "No, Some Checks Failed",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "No, Some Checks Failed",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UOB6VLZP030dRk4LZbRpnmuvGZFtZzFl.output.script_queries.statusCode$",
+                    "operator": "ne",
+                    "right_operand": "200"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UOB6VM0EWY087mEc1OR2QwxONLgc8LgU",
+                    "name": "Completed",
+                    "title": "Completed With Errors",
+                    "type": "logic.completed",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Completed With Errors",
+                      "skip_execution": false,
+                      "completion_type": "failed-completed",
+                      "result_message": "$activity.definition_activity_030UOB6VLZP030dRk4LZbRpnmuvGZFtZzFl.output.script_queries.statusMessage$"
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "categories": [
+      "category_030UOB6VM0WLW0FRgSpKnx6mvMoPQk79p0p"
+    ]
+  },
+  "categories": {
+    "category_030UOB6VM0WLW0FRgSpKnx6mvMoPQk79p0p": {
+      "unique_name": "category_030UOB6VM0WLW0FRgSpKnx6mvMoPQk79p0p",
+      "name": "Compliance",
+      "title": "Compliance",
+      "type": "basic.category",
+      "base_type": "category",
+      "category_type": "custom",
+      "object_type": "category"
+    }
+  },
+  "atomic_workflows": [
+    "definition_workflow_02LO4XQ0BBV9S72cwjCGdhDolGmWSj7PSa8",
+    "definition_workflow_02L9TZH5W95870XebPF2g8kSyIYcawUvljX",
+    "definition_workflow_02MN4XD4FINLC4h2i95QOdYECcfArPzx1eY",
+    "definition_workflow_02OARCAX0HDE82XNc4QCzdDuef8MjlkTP6l",
+    "definition_workflow_02LMMIX69QRG862H70cLti854jYGLC9XkXi",
+    "definition_workflow_02OARCK9P3MDS6fp2DVaeaI3aETmGTlRjfj",
+    "definition_workflow_02OARCKAETI682ZUqra01JfLARXxM2Bzlf4",
+    "definition_workflow_02OARCMJKBJLS5fHpKmUxq8EVFbXitEA3MI"
+  ],
+  "dependent_workflows": [
+    "definition_workflow_02M605GS81XN44qr4RBWrJ6Zazk7k0ArIYX",
+    "definition_workflow_02LO4XQ0BBV9S72cwjCGdhDolGmWSj7PSa8",
+    "definition_workflow_02L9TZH5W95870XebPF2g8kSyIYcawUvljX",
+    "definition_workflow_02MN4XD4FINLC4h2i95QOdYECcfArPzx1eY",
+    "definition_workflow_02OARCAX0HDE82XNc4QCzdDuef8MjlkTP6l",
+    "definition_workflow_02LMMIX69QRG862H70cLti854jYGLC9XkXi",
+    "definition_workflow_02OARCK9P3MDS6fp2DVaeaI3aETmGTlRjfj",
+    "definition_workflow_02OARCKAETI682ZUqra01JfLARXxM2Bzlf4",
+    "definition_workflow_02OARCMJKBJLS5fHpKmUxq8EVFbXitEA3MI"
+  ]
+}

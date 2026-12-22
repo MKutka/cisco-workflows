@@ -82,10 +82,11 @@ class Stop(Exception):
 
 
 class Engine:
+    path, atomics = PATH, ATOMICS
     organizations = {"Example Org": "123", "123": "123", "555": "777"}
 
     def __init__(self, api, **inputs):
-        with open(PATH) as f:
+        with open(self.path) as f:
             self.wf = json.load(f)["workflow"]
         self.api, self.calls, self.values, self.ids = api, [], {}, {}
         for v in self.wf["variables"]:
@@ -147,7 +148,7 @@ class Engine:
             {c: row[c] for c in columns} for row in json.loads(self.resolve(p["input_json"]))]
 
     def workflow_atomic_workflow(self, a, p, me):
-        atomic = ATOMICS[p["workflow_id"]]
+        atomic = self.atomics[p["workflow_id"]]
         given = {name: self.resolve(p["input"]["variable_workflow_" + key]) for key, name in atomic["inputs"].items()}
         assert len(p["input"]) == atomic["count"] and p["continue_on_failure"]
         method, url = atomic["call"](given)
