@@ -8,7 +8,7 @@ Reviews the guest users under **Network-wide > Configure > Users** on every netw
 
 | Input | Default | Meaning |
 |---|---|---|
-| Organization Name or ID | none | Organization that holds the networks |
+| Organization Name or ID | none | Organization that holds the networks. A name must match exactly, including case |
 | Network Tag | none | One tag, case-sensitive. Only networks with exactly this tag are processed |
 | Inactive Days | 90 | 1 to 90, or 0 to act on expired guests only |
 | Report Only | True | True lists what would be removed. False removes it |

@@ -13,7 +13,7 @@
           "scope": "input",
           "name": "Organization Name or ID",
           "type": "datatype.string",
-          "description": "Name or ID of the Meraki organization that holds the networks. The workflow target must have full access to it.",
+          "description": "Name or ID of the Meraki organization that holds the networks. Names must match exactly, including upper and lower case. The workflow target must have full access to it.",
           "is_required": true,
           "display_on_wizard": false,
           "is_invisible": false,
@@ -362,7 +362,7 @@
               "continue_on_failure": true,
               "display_name": "Get Organization",
               "skip_execution": false,
-              "description": "Looks up the organization by name or ID.",
+              "description": "Looks up the organization by name or ID. The name must match exactly.",
               "input": {
                 "variable_workflow_02M605GTHU5L72i8goD4nuYixYOvQEFV7rN": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru$",
                 "variable_workflow_02M605GTI1LUG737lDLyzxnE9jwENJNQ08W": false
@@ -389,13 +389,14 @@
               "continue_on_failure": false,
               "display_name": "Choose the Organization ID",
               "skip_execution": false,
-              "description": "Uses the ID that was found. If nothing was found and the input is a number, it is used as the ID.",
+              "description": "Stops the run unless exactly the requested organization was found.",
               "action_timeout": 180,
-              "script": "import sys\n\nif len(sys.argv) != 4:\n    raise ValueError(\"Expected 3 arguments.\")\n\nwanted, status, found = (value.strip() for value in sys.argv[1:4])\nis_id = wanted.isdigit()\norganizationId, lookupError = \"\", \"ok\"\nif status == \"200\" and found.isdigit():\n    if is_id and found != wanted:\n        lookupError = \"%s matches the ID of one organization and the name of another. Use the other value.\" % wanted\n    else:\n        organizationId = found\nelif is_id:\n    # The network lookup that follows stops the run if this ID is wrong.\n    organizationId = wanted\nelse:\n    lookupError = \"No organization named %s was found. Check the spelling and the target's access.\" % wanted\n",
+              "script": "import sys\n\nif len(sys.argv) != 5:\n    raise ValueError(\"Expected 4 arguments.\")\n\nwanted, status, found, message = (value.strip() for value in sys.argv[1:5])\norganizationId, lookupError, lookupCode = \"\", \"ok\", \"200\"\nif status != \"200\" or not found.isdigit():\n    lookupCode = status if status not in (\"\", \"0\", \"200\") else \"404\"\n    lookupError = \"Could not find the organization %s. Names are case-sensitive. %s\" % (wanted, message)\nelif wanted.isdigit() and found != wanted:\n    lookupCode = \"400\"\n    lookupError = \"%s is the name of an organization with a different ID. Enter that organization's ID instead.\" % wanted\nelse:\n    organizationId = found\n",
               "script_arguments": [
                 "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru$",
                 "$activity.definition_activity_030UV8FG31A691EiJyZW8hF7GnWklHDlBzX.output.variable_workflow_02M605GTHEWOW4TGG1xjMEivKqrrMbc2hM3$",
-                "$activity.definition_activity_030UV8FG31A691EiJyZW8hF7GnWklHDlBzX.output.variable_workflow_02M605GTJITQP1fcLQlR8CLYAHoMomGWZvE$"
+                "$activity.definition_activity_030UV8FG31A691EiJyZW8hF7GnWklHDlBzX.output.variable_workflow_02M605GTJITQP1fcLQlR8CLYAHoMomGWZvE$",
+                "$activity.definition_activity_030UV8FG31A691EiJyZW8hF7GnWklHDlBzX.output.variable_workflow_02M626PI3Q2OV0mssfVdKVoL7b05VXvEYFK$"
               ],
               "script_queries": [
                 {
@@ -406,6 +407,11 @@
                 {
                   "script_query": "lookupError",
                   "script_query_name": "lookupError",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "lookupCode",
+                  "script_query_name": "lookupCode",
                   "script_query_type": "string"
                 }
               ]
@@ -457,7 +463,7 @@
                       "variables_to_update": [
                         {
                           "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85R80NY81MijjaNI2TOHTqFubbAU11$",
-                          "variable_value_new": "404"
+                          "variable_value_new": "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.lookupCode$"
                         },
                         {
                           "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85TBV4PZ1Dg0qrUc3pgG3mSDmb8IeI$",
