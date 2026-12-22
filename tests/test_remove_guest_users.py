@@ -159,6 +159,20 @@ def deleted(engine):
                   for m, u in engine.calls if m == "DELETE")
 
 
+class ExportFormat(unittest.TestCase):
+    def test_ids_match_the_format_cisco_generates(self):
+        """The import rejects other IDs with 'invalid workflow_unique_name'."""
+        with open(PATH) as f:
+            text = f.read()
+        ids = re.findall(r"(?:definition_workflow|definition_activity|variable_workflow|category)_([0-9A-Za-z]+)", text)
+        self.assertTrue(ids)
+        for value in ids:
+            self.assertRegex(value, r"^0[0-9A-Z]{12}[0-7][0-9A-Za-z]{21}$")
+        workflow = json.loads(text)["workflow"]["unique_name"]
+        self.assertEqual(os.path.basename(PATH), workflow + ".json")
+        self.assertTrue(os.path.dirname(PATH).endswith("__" + workflow))
+
+
 class GuestCleanup(unittest.TestCase):
     people = [
         user("expired@example.com", (ago(3),)),
