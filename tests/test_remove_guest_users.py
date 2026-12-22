@@ -52,6 +52,10 @@ ATOMICS = {
         "error": "02OARCDQBPWU81l2vr2ZePT7tSt0U5FNlj5"},
 }
 
+# Meraki - Get Organization By Name or ID. IDs from Cisco's published examples.
+ORGANIZATION = {"id": "definition_workflow_02M605GS81XN44qr4RBWrJ6Zazk7k0ArIYX", "input": "02M605GTHU5L72i8goD4nuYixYOvQEFV7rN",
+                "status": "02M605GTHEWOW4TGG1xjMEivKqrrMbc2hM3", "organization": "02M605GTJITQP1fcLQlR8CLYAHoMomGWZvE"}
+
 RUNNER = """
 import json, sys
 job = json.load(sys.stdin)
@@ -77,6 +81,8 @@ class Stop(Exception):
 
 
 class Engine:
+    organizations = {"Example Org": "123", "123": "123", "555": "777"}
+
     def __init__(self, api, **inputs):
         with open(PATH) as f:
             self.wf = json.load(f)["workflow"]
@@ -150,6 +156,12 @@ class Engine:
         for name, value in (("status", status), ("result", json.dumps(body) if ok else ""), ("error", "" if ok else "HTTP error")):
             self.values[me + "output.variable_workflow_" + atomic[name]] = value
 
+    def workflow_sub_workflow(self, a, p, me):
+        assert p["workflow_id"] == ORGANIZATION["id"] and p["continue_on_failure"]
+        found = self.organizations.get(self.resolve(p["input"]["variable_workflow_" + ORGANIZATION["input"]]))
+        self.values[me + "output.variable_workflow_" + ORGANIZATION["status"]] = 200 if found else 404
+        self.values[me + "output.variable_workflow_" + ORGANIZATION["organization"]] = found or ""
+
     def python3_script(self, a, p, me):
         types = {q["script_query_name"]: q["script_query_type"] for q in p["script_queries"]}
         names = list(types)
@@ -189,7 +201,7 @@ class Meraki:
 
 
 def run(api, **over):
-    return Engine(api, **{"Organization ID": "123", "Network Tag": "guest", "Report Only": False, **over})
+    return Engine(api, **{"Organization Name or ID": "123", "Network Tag": "guest", "Report Only": False, **over})
 
 
 def deleted(engine):
@@ -216,7 +228,7 @@ class GuestCleanup(unittest.TestCase):
         self.assertFalse(any("L_3" in u for _, u in e.calls))
 
     def test_report_only_is_the_default_and_removes_nothing(self):
-        e = Engine(Meraki({"L_1": self.people}), **{"Organization ID": "123", "Network Tag": "guest"})
+        e = Engine(Meraki({"L_1": self.people}), **{"Organization Name or ID": "123", "Network Tag": "guest"})
         self.assertEqual(deleted(e), [])
         self.assertEqual((e["Users Flagged"], e["Users Removed"]), (1, 0))
         self.assertIn("Would be removed", e["Result"])
@@ -252,14 +264,23 @@ class GuestCleanup(unittest.TestCase):
         self.assertIn("| Inactive, no login in 90 days | Guest 0 | Never |", e["Result"])
         self.assertFalse(any("ssids" in url for _, url in e.calls))  # the SSID call returns Wi-Fi passwords
 
+    def test_organization_by_name_or_id(self):
+        for given, shown in (("Example Org", "Example Org (123)"), ("123", "123"), ("456", "456")):
+            e = run(Meraki({"L_1": self.people}), **{"Organization Name or ID": given})
+            self.assertIn("/organizations/%s/networks?" % shown.strip(")").split("(")[-1], e.calls[0][1])
+            self.assertIn("Organization: %s\n" % shown, e["Result"])
+        for bad in ("Unknown Org", "555"):
+            e = run(Meraki({"L_1": self.people}), **{"Organization Name or ID": bad})
+            self.assertEqual((e.calls, e["Status Code"], e.completion), ([], "404", "failed-completed"))
+
     def test_bad_inputs_stop_before_any_api_call(self):
-        for bad in ({"Network Tag": ""}, {"Network Tag": "a b"}, {"Organization ID": ""}, {"Inactive Days": 91}):
+        for bad in ({"Network Tag": ""}, {"Network Tag": "a b"}, {"Organization Name or ID": ""}, {"Inactive Days": 91}):
             e = run(Meraki({}), **bad)
             self.assertEqual((e.calls, e["Status Code"], e.completion), ([], "400", "failed-completed"))
 
     def test_network_lookup_failures(self):
         self.assertEqual(run(Meraki({}, fail=[("/networks?", 404)]))["Status Code"], 404)
-        e = Engine(lambda m, u: (200, []), **{"Organization ID": "123", "Network Tag": "guest"})
+        e = Engine(lambda m, u: (200, []), **{"Organization Name or ID": "123", "Network Tag": "guest"})
         self.assertEqual((e["Status Code"], len(e.calls)), ("404", 1))
 
     def test_no_more_than_500_per_network(self):

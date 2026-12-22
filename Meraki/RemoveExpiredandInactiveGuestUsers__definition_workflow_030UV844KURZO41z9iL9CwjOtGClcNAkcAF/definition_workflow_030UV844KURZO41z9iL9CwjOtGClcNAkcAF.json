@@ -11,9 +11,9 @@
         "properties": {
           "value": "",
           "scope": "input",
-          "name": "Organization ID",
+          "name": "Organization Name or ID",
           "type": "datatype.string",
-          "description": "ID of the Meraki organization that holds the networks. The workflow target must have full access to it.",
+          "description": "Name or ID of the Meraki organization that holds the networks. The workflow target must have full access to it.",
           "is_required": true,
           "display_on_wizard": false,
           "is_invisible": false,
@@ -227,7 +227,7 @@
               "skip_execution": false,
               "description": "Rejects empty or out-of-range inputs before any API call. An empty tag must never match every network.",
               "action_timeout": 180,
-              "script": "import json\nimport sys\n\nif len(sys.argv) != 4:\n    inputError, tag, days = \"Organization ID, Network Tag and Inactive Days are all required.\", \"\", 0\nelse:\n    org, tag, days_text = (value.strip() for value in sys.argv[1:4])\n    inputError = \"ok\"\n    try:\n        days = int(days_text)\n    except ValueError:\n        days = -1\n    if not org.isdigit():\n        inputError = \"Organization ID must be a number.\"\n    elif not tag or any(c.isspace() or c == \",\" for c in tag):\n        inputError = \"Network Tag must be exactly one tag, without spaces or commas.\"\n    elif not 0 <= days <= 90:\n        inputError = \"Inactive Days must be from 0 to 90.\"\n\ntagList = json.dumps([tag])\ntimespan = str(max(days, 1) * 86400)\n",
+              "script": "import json\nimport sys\n\nif len(sys.argv) != 4:\n    inputError, tag, days = \"Organization Name or ID, Network Tag and Inactive Days are all required.\", \"\", 0\nelse:\n    org, tag, days_text = (value.strip() for value in sys.argv[1:4])\n    inputError = \"ok\"\n    try:\n        days = int(days_text)\n    except ValueError:\n        days = -1\n    if not org:\n        inputError = \"Organization Name or ID is required.\"\n    elif not tag or any(c.isspace() or c == \",\" for c in tag):\n        inputError = \"Network Tag must be exactly one tag, without spaces or commas.\"\n    elif not 0 <= days <= 90:\n        inputError = \"Inactive Days must be from 0 to 90.\"\n\ntagList = json.dumps([tag])\ntimespan = str(max(days, 1) * 86400)\n",
               "script_arguments": [
                 "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru$",
                 "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84JUHEGP5A76tRLsgHxhSrN3CRgKZt$",
@@ -338,6 +338,165 @@
         ]
       },
       {
+        "unique_name": "definition_activity_030UV8GYP16EP7WVd0osG3lTEbI7j8rSyTE",
+        "name": "Group",
+        "title": "Find the Organization",
+        "type": "logic.group",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "Find the Organization",
+          "skip_execution": false,
+          "description": "Turn the organization name or ID into an ID.",
+          "display_as_suggestion": false
+        },
+        "object_type": "definition_activity",
+        "actions": [
+          {
+            "unique_name": "definition_activity_030UV8FG31A691EiJyZW8hF7GnWklHDlBzX",
+            "name": "Meraki - Get Organization By Name or ID",
+            "title": "Get Organization",
+            "type": "workflow.sub_workflow",
+            "base_type": "subworkflow",
+            "properties": {
+              "continue_on_failure": true,
+              "display_name": "Get Organization",
+              "skip_execution": false,
+              "description": "Looks up the organization by name or ID.",
+              "input": {
+                "variable_workflow_02M605GTHU5L72i8goD4nuYixYOvQEFV7rN": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru$",
+                "variable_workflow_02M605GTI1LUG737lDLyzxnE9jwENJNQ08W": false
+              },
+              "runtime_user": {
+                "target_default": true
+              },
+              "target": {
+                "target_type": "meraki.endpoint",
+                "use_workflow_target": true
+              },
+              "workflow_id": "definition_workflow_02M605GS81XN44qr4RBWrJ6Zazk7k0ArIYX",
+              "workflow_name": "Meraki - Get Organization By Name or ID"
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m",
+            "name": "Execute Python Script",
+            "title": "Choose the Organization ID",
+            "type": "python3.script",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Choose the Organization ID",
+              "skip_execution": false,
+              "description": "Uses the ID that was found. If nothing was found and the input is a number, it is used as the ID.",
+              "action_timeout": 180,
+              "script": "import sys\n\nif len(sys.argv) != 4:\n    raise ValueError(\"Expected 3 arguments.\")\n\nwanted, status, found = (value.strip() for value in sys.argv[1:4])\nis_id = wanted.isdigit()\norganizationId, lookupError = \"\", \"ok\"\nif status == \"200\" and found.isdigit():\n    if is_id and found != wanted:\n        lookupError = \"%s matches the ID of one organization and the name of another. Use the other value.\" % wanted\n    else:\n        organizationId = found\nelif is_id:\n    # The network lookup that follows stops the run if this ID is wrong.\n    organizationId = wanted\nelse:\n    lookupError = \"No organization named %s was found. Check the spelling and the target's access.\" % wanted\n",
+              "script_arguments": [
+                "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru$",
+                "$activity.definition_activity_030UV8FG31A691EiJyZW8hF7GnWklHDlBzX.output.variable_workflow_02M605GTHEWOW4TGG1xjMEivKqrrMbc2hM3$",
+                "$activity.definition_activity_030UV8FG31A691EiJyZW8hF7GnWklHDlBzX.output.variable_workflow_02M605GTJITQP1fcLQlR8CLYAHoMomGWZvE$"
+              ],
+              "script_queries": [
+                {
+                  "script_query": "organizationId",
+                  "script_query_name": "organizationId",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "lookupError",
+                  "script_query_name": "lookupError",
+                  "script_query_type": "string"
+                }
+              ]
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UV8GOEW1Z965aYExGZQNL043S3Cuucrf",
+            "name": "Condition Block",
+            "title": "Was the Organization Found?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Was the Organization Found?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UV8GCRLW6D4bo20mKO5hrt0ElUbVsC5E",
+                "name": "Condition Branch",
+                "title": "No, Stop",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "No, Stop",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.lookupError$",
+                    "operator": "ne",
+                    "right_operand": "ok"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UV8FW13MV90NTfqzbbqIkrbXqVGZkVdP",
+                    "name": "Set Variables",
+                    "title": "Set Failure Outputs",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Set Failure Outputs",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85R80NY81MijjaNI2TOHTqFubbAU11$",
+                          "variable_value_new": "404"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85TBV4PZ1Dg0qrUc3pgG3mSDmb8IeI$",
+                          "variable_value_new": "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.lookupError$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV864ZZ52Z3i1jRR1gwBCAMyfIZwyhSf$",
+                          "variable_value_new": "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.lookupError$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85CYLF5P3LLK7RsaelhffXVbySNmNp$",
+                          "variable_value_new": "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.lookupError$"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UV8FY0NNMB1XlIylGLKp9zxKwy62kjgE",
+                    "name": "Completed",
+                    "title": "Stop the Run",
+                    "type": "logic.completed",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Stop the Run",
+                      "skip_execution": false,
+                      "completion_type": "failed-completed",
+                      "result_message": "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.lookupError$"
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
         "unique_name": "definition_activity_030UV8AF0IKFX3IyKMVOnqGW9VuzLK4YBHN",
         "name": "Group",
         "title": "Find Tagged Networks",
@@ -368,7 +527,7 @@
                 "atomic_subgroup": "Networks"
               },
               "input": {
-                "variable_workflow_02L9TZH6C81473IDtFQ0NIzW3jmXrgchtN9": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru$",
+                "variable_workflow_02L9TZH6C81473IDtFQ0NIzW3jmXrgchtN9": "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.organizationId$",
                 "variable_workflow_02LEUL5GOHN9T53T7jFQx3T2Yo04p5Xuz0r": false,
                 "variable_workflow_02LNK5WW0RD2A20mG7v1G7gsyE2N2RrKdQd": "",
                 "variable_workflow_02LNK5WW0RTCB1AXbOwJOBVWvUx1wdyKtkt": "withAnyTags",
@@ -440,7 +599,7 @@
                         },
                         {
                           "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85TBV4PZ1Dg0qrUc3pgG3mSDmb8IeI$",
-                          "variable_value_new": "Could not list networks. Check the Organization ID and the target's access."
+                          "variable_value_new": "Could not list networks. Check the organization and the target's access."
                         },
                         {
                           "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV864ZZ52Z3i1jRR1gwBCAMyfIZwyhSf$",
@@ -448,7 +607,7 @@
                         },
                         {
                           "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85CYLF5P3LLK7RsaelhffXVbySNmNp$",
-                          "variable_value_new": "Could not list networks. Check the Organization ID and the target's access."
+                          "variable_value_new": "Could not list networks. Check the organization and the target's access."
                         }
                       ]
                     },
@@ -465,7 +624,7 @@
                       "display_name": "Stop the Run",
                       "skip_execution": false,
                       "completion_type": "failed-completed",
-                      "result_message": "Could not list networks. Check the Organization ID and the target's access."
+                      "result_message": "Could not list networks. Check the organization and the target's access."
                     },
                     "object_type": "definition_activity"
                   }
@@ -946,12 +1105,14 @@
               "skip_execution": false,
               "description": "Turns the run log into the outputs.",
               "action_timeout": 180,
-              "script": "import json\nimport sys\n\nif len(sys.argv) != 5:\n    raise ValueError(\"Expected 4 arguments.\")\n\ntag, days, report_only_text, log = sys.argv[1:5]\nreport_only = report_only_text.strip().lower() != \"false\"\nevents = [json.loads(line) for line in log.splitlines() if line.strip()]\nnetworks = [e for e in events if e[\"event\"] == \"network\"]\nflags = [e for e in events if e[\"event\"] == \"flag\"]\nstatuses = {(e[\"networkId\"], e[\"userId\"]): e[\"status\"] for e in events if e[\"event\"] == \"delete\"}\nnames = {n[\"networkId\"]: n[\"name\"] for n in networks}\n\n\ndef cell(value):\n    return str(value or \"\").replace(\"|\", \"/\").replace(\"\\n\", \" \")\n\n\nerrors = [\"%s: %s\" % (n[\"name\"], n[\"error\"]) for n in networks if n[\"error\"]]\nremoved = 0\nrows = []\nfor flag in flags:\n    if report_only:\n        outcome = \"Would be removed\"\n    else:\n        status = str(statuses.get((flag[\"networkId\"], flag[\"userId\"]), \"no response\"))\n        if status in (\"200\", \"202\", \"204\"):\n            removed += 1\n            outcome = \"Removed\"\n        else:\n            outcome = \"Not removed (%s)\" % status\n            errors.append(\"%s: %s was not removed (%s)\" % (names[flag[\"networkId\"]], flag[\"email\"], status))\n    rows.append(\"| \" + \" | \".join(cell(v) for v in (\n        names[flag[\"networkId\"]], flag[\"email\"], flag[\"name\"], flag[\"reason\"],\n        \"; \".join(ssid for ssid, _ in flag[\"access\"]), \"; \".join(expires for _, expires in flag[\"access\"]), outcome)) + \" |\")\n\nflagged = len(flags)\nstatusCode = \"207\" if errors else \"200\"\nstatusMessage = \"%s%d guest users flagged and %d removed across %d networks tagged %s.\" % (\n    \"Report only: \" if report_only else \"\", flagged, removed, len(networks), tag)\nif errors:\n    statusMessage += \" %d errors.\" % len(errors)\nerrorText = \"\\n\".join(errors)\n\nlines = [\"# Guest user cleanup\", \"\", statusMessage, \"\",\n         \"| Network | Guest users | Inactivity check | Left for next run |\", \"|---|---|---|---|\"]\nfor n in networks:\n    lines.append(\"| %s | %s | %s | %d |\" % (\n        cell(n[\"name\"]), \"unknown\" if n[\"error\"] else n[\"guests\"], n[\"inactivity\"], n[\"deferred\"]))\nif rows:\n    lines += [\"\", \"| Network | Email | Name | Reason | SSID | Expires | Outcome |\", \"|---|---|---|---|---|---|---|\"] + rows\n    lines += [\"\", \"A guest can be listed here but missing from Network-wide > Configure > Users, \"\n              \"for example when the SSID has been disabled since the guest was added.\"]\nif errors:\n    lines += [\"\", \"Errors:\"] + [\"- \" + e for e in errors]\nreport = \"\\n\".join(lines)\n",
+              "script": "import json\nimport sys\n\nif len(sys.argv) != 7:\n    raise ValueError(\"Expected 6 arguments.\")\n\ntag, days, report_only_text, log, org, org_id = sys.argv[1:7]\nreport_only = report_only_text.strip().lower() != \"false\"\nevents = [json.loads(line) for line in log.splitlines() if line.strip()]\nnetworks = [e for e in events if e[\"event\"] == \"network\"]\nflags = [e for e in events if e[\"event\"] == \"flag\"]\nstatuses = {(e[\"networkId\"], e[\"userId\"]): e[\"status\"] for e in events if e[\"event\"] == \"delete\"}\nnames = {n[\"networkId\"]: n[\"name\"] for n in networks}\n\n\ndef cell(value):\n    return str(value or \"\").replace(\"|\", \"/\").replace(\"\\n\", \" \")\n\n\nerrors = [\"%s: %s\" % (n[\"name\"], n[\"error\"]) for n in networks if n[\"error\"]]\nremoved = 0\nrows = []\nfor flag in flags:\n    if report_only:\n        outcome = \"Would be removed\"\n    else:\n        status = str(statuses.get((flag[\"networkId\"], flag[\"userId\"]), \"no response\"))\n        if status in (\"200\", \"202\", \"204\"):\n            removed += 1\n            outcome = \"Removed\"\n        else:\n            outcome = \"Not removed (%s)\" % status\n            errors.append(\"%s: %s was not removed (%s)\" % (names[flag[\"networkId\"]], flag[\"email\"], status))\n    rows.append(\"| \" + \" | \".join(cell(v) for v in (\n        names[flag[\"networkId\"]], flag[\"email\"], flag[\"name\"], flag[\"reason\"],\n        \"; \".join(ssid for ssid, _ in flag[\"access\"]), \"; \".join(expires for _, expires in flag[\"access\"]), outcome)) + \" |\")\n\nflagged = len(flags)\nstatusCode = \"207\" if errors else \"200\"\nstatusMessage = \"%s%d guest users flagged and %d removed across %d networks tagged %s.\" % (\n    \"Report only: \" if report_only else \"\", flagged, removed, len(networks), tag)\nif errors:\n    statusMessage += \" %d errors.\" % len(errors)\nerrorText = \"\\n\".join(errors)\n\norganization = org_id if org.strip() == org_id else \"%s (%s)\" % (cell(org.strip()), org_id)\nlines = [\"# Guest user cleanup\", \"\", statusMessage, \"\", \"Organization: \" + organization, \"\",\n         \"| Network | Guest users | Inactivity check | Left for next run |\", \"|---|---|---|---|\"]\nfor n in networks:\n    lines.append(\"| %s | %s | %s | %d |\" % (\n        cell(n[\"name\"]), \"unknown\" if n[\"error\"] else n[\"guests\"], n[\"inactivity\"], n[\"deferred\"]))\nif rows:\n    lines += [\"\", \"| Network | Email | Name | Reason | SSID | Expires | Outcome |\", \"|---|---|---|---|---|---|---|\"] + rows\n    lines += [\"\", \"A guest can be listed here but missing from Network-wide > Configure > Users, \"\n              \"for example when the SSID has been disabled since the guest was added.\"]\nif errors:\n    lines += [\"\", \"Errors:\"] + [\"- \" + e for e in errors]\nreport = \"\\n\".join(lines)\n",
               "script_arguments": [
                 "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84JUHEGP5A76tRLsgHxhSrN3CRgKZt$",
                 "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84MSFX0A4iWPeB4AeFAIf6CtrpgXCf$",
                 "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV850JJT6C1nXZKdtBvFVxnMeYKMDVzi$",
-                "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.local.variable_workflow_030UV87E0OAL24uadI2vfA5MOvWDYLnVMUZ$"
+                "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.local.variable_workflow_030UV87E0OAL24uadI2vfA5MOvWDYLnVMUZ$",
+                "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru$",
+                "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.organizationId$"
               ],
               "script_queries": [
                 {
@@ -1141,6 +1302,7 @@
     "definition_workflow_02L9TZH5W95870XebPF2g8kSyIYcawUvljX",
     "definition_workflow_02OARCDO20ZDS23PwSRvz7FUHMIq3V7EaH8",
     "definition_workflow_02OARCF4UR7IO5yokbzIcYh0kmSoFrR5QvU",
-    "definition_workflow_02OARCDQBPOCO0Hf6c9lT1vKBa6DAq0gq6e"
+    "definition_workflow_02OARCDQBPOCO0Hf6c9lT1vKBa6DAq0gq6e",
+    "definition_workflow_02M605GS81XN44qr4RBWrJ6Zazk7k0ArIYX"
   ]
 }

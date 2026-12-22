@@ -38,6 +38,7 @@ class SystemAtomics(unittest.TestCase):
             used = {s["properties"]["workflow_id"] for s in steps(export) if s["type"] == "workflow.atomic_workflow"}
             with self.subTest(path.name):
                 self.assertEqual(used, set(export.get("atomic_workflows", [])))
+                used |= {s["properties"]["workflow_id"] for s in steps(export) if s["type"] == "workflow.sub_workflow"}
                 self.assertLessEqual(used, set(export.get("dependent_workflows", [])))
 
 

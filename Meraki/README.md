@@ -8,7 +8,7 @@ Reviews the guest users under **Network-wide > Configure > Users** on every netw
 
 | Input | Default | Meaning |
 |---|---|---|
-| Organization ID | none | Organization that holds the networks |
+| Organization Name or ID | none | Organization that holds the networks |
 | Network Tag | none | One tag, case-sensitive. Only networks with exactly this tag are processed |
 | Inactive Days | 90 | 1 to 90, or 0 to act on expired guests only |
 | Report Only | True | True lists what would be removed. False removes it |
@@ -27,10 +27,11 @@ The guest loses access to the tagged network. Meraki also deletes the account if
 
 ### API calls
 
-Every Meraki call goes through a Cisco-managed atomic, with no generic API requests.
+Every Meraki call goes through a Cisco-managed atomic or workflow, with no generic API requests.
 
 | Step | Atomic |
 |---|---|
+| Get Organization | Meraki - Get Organization By Name or ID (sub-workflow) |
 | Get Networks With the Tag | Meraki - Get Organization Networks |
 | Get Meraki Auth Users | Meraki - Get Network Meraki Auth Users |
 | Get Splash Logins | Meraki - Get Network Splash Login Attempts |
