@@ -42,6 +42,8 @@ Every Meraki call goes through a Cisco-managed atomic, with no generic API reque
 
 `Result` holds the report. `Status Code` is 200 when everything worked and 207 when some networks or removals failed, with details in `Error Message`. `Users Flagged` and `Users Removed` hold the counts. The report contains guest names and email addresses.
 
+For each flagged guest the report shows the SSID they were authorized on and when that access expires, in UTC. The SSID name comes from the user list itself, so the workflow never reads SSID settings, which include Wi-Fi passwords. A guest can be in the report but missing from the dashboard's Users page, for example when the SSID has been disabled since.
+
 ### Tests
 
 `python3 -m unittest discover tests` runs the exported file against a simulated Meraki API. It checks the logic and wiring, not whether the Workflows engine accepts the file.

@@ -69,7 +69,7 @@ def ago(days):
 def user(email, expires=("Never",), kind="Guest", created=400, admin=False):
     return {"id": base64.b64encode(("%s,%s" % (email, kind)).encode()).decode(), "email": email, "name": email,
             "createdAt": ago(created), "accountType": kind, "isAdmin": admin,
-            "authorizations": [{"ssidNumber": i, "expiresAt": e} for i, e in enumerate(expires)]}
+            "authorizations": [{"ssidNumber": i, "authorizedZone": "Guest %d" % i, "expiresAt": e} for i, e in enumerate(expires)]}
 
 
 class Stop(Exception):
@@ -242,6 +242,15 @@ class GuestCleanup(unittest.TestCase):
             e = run(Meraki(users, fail=[("DELETE", status)]))
             self.assertEqual((e["Users Removed"], e["Status Code"]), (0, "207"))
             self.assertIn("Not removed (%d)" % status, e["Result"])
+
+    def test_report_shows_ssid_and_expiry(self):
+        expired = user("a@example.com", ("2025-03-01T09:30:00.000000Z", "2025-03-02T00:00:00.000000Z"))
+        del expired["authorizations"][1]["authorizedZone"]
+        e = run(Meraki({"L_1": [expired, user("b@example.com")]}, [("c@example.com", "success")]), **{"Report Only": True})
+        self.assertIn("| One | a@example.com | a@example.com | Expired | Guest 0; SSID number 1 | "
+                      "2025-03-01 09:30 UTC; 2025-03-02 00:00 UTC | Would be removed |", e["Result"])
+        self.assertIn("| Inactive, no login in 90 days | Guest 0 | Never |", e["Result"])
+        self.assertFalse(any("ssids" in url for _, url in e.calls))  # the SSID call returns Wi-Fi passwords
 
     def test_bad_inputs_stop_before_any_api_call(self):
         for bad in ({"Network Tag": ""}, {"Network Tag": "a b"}, {"Organization ID": ""}, {"Inactive Days": 91}):
