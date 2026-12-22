@@ -1,0 +1,1314 @@
+{
+  "workflow": {
+    "unique_name": "definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF",
+    "name": "Remove Expired and Inactive Guest Users",
+    "title": "Remove Expired and Inactive Guest Users",
+    "type": "generic.workflow",
+    "base_type": "workflow",
+    "variables": [
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "input",
+          "name": "Organization Name or ID",
+          "type": "datatype.string",
+          "description": "Name or ID of the Meraki organization that holds the networks. Names must match exactly, including upper and lower case. The workflow target must have full access to it.",
+          "is_required": true,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "input",
+          "name": "Network Tag",
+          "type": "datatype.string",
+          "description": "Only networks that carry exactly this tag are processed. One tag, case-sensitive. Example: guest-cleanup",
+          "is_required": true,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UV84JUHEGP5A76tRLsgHxhSrN3CRgKZt",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.integer",
+        "properties": {
+          "value": 90,
+          "scope": "input",
+          "name": "Inactive Days",
+          "type": "datatype.integer",
+          "description": "Remove a guest who has not logged in through the splash page for this many days. Use 1 to 90, because Meraki keeps about 3 months of splash logins. Use 0 to turn the inactivity check off and act on expired guests only.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_030UV84MSFX0A4iWPeB4AeFAIf6CtrpgXCf",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.boolean",
+        "properties": {
+          "value": true,
+          "scope": "input",
+          "name": "Report Only",
+          "type": "datatype.boolean",
+          "description": "True lists the guests that would be removed and changes nothing. Set to False to remove them.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_030UV850JJT6C1nXZKdtBvFVxnMeYKMDVzi",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "output",
+          "name": "Result",
+          "type": "datatype.string",
+          "description": "Report of every guest user that was flagged, with the reason and what happened.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UV85CYLF5P3LLK7RsaelhffXVbySNmNp",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "output",
+          "name": "Status Code",
+          "type": "datatype.string",
+          "description": "200 when every step worked, 207 when some networks or removals failed, otherwise the code of the failure that stopped the run.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UV85R80NY81MijjaNI2TOHTqFubbAU11",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "output",
+          "name": "Status Message",
+          "type": "datatype.string",
+          "description": "One-line summary of the run.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UV85TBV4PZ1Dg0qrUc3pgG3mSDmb8IeI",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "output",
+          "name": "Error Message",
+          "type": "datatype.string",
+          "description": "Details of anything that failed. Empty when nothing failed.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UV864ZZ52Z3i1jRR1gwBCAMyfIZwyhSf",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.integer",
+        "properties": {
+          "value": 0,
+          "scope": "output",
+          "name": "Users Flagged",
+          "type": "datatype.integer",
+          "description": "Number of guest users found expired or inactive.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_030UV86JSQ0B62TqFr4xpjPdPvQgHvBSiiq",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.integer",
+        "properties": {
+          "value": 0,
+          "scope": "output",
+          "name": "Users Removed",
+          "type": "datatype.integer",
+          "description": "Number of guest users removed from their network.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_030UV86YWOTH87QPxCBS1YSwIEqQmWb4LeX",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "local",
+          "name": "Run Log",
+          "type": "datatype.string",
+          "description": "Working record of the run, one JSON object per line. The final report is built from it.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_030UV87E0OAL24uadI2vfA5MOvWDYLnVMUZ",
+        "object_type": "variable_workflow"
+      }
+    ],
+    "properties": {
+      "atomic": {
+        "is_atomic": false
+      },
+      "delete_workflow_instance": false,
+      "description": "Reviews the guest users under Network-wide > Configure > Users on every network with a given tag, and removes the ones that are expired or inactive.\n\nExpired: every authorization the guest has on the network is past its expiry date.\nInactive: the account is older than Inactive Days and has no successful splash login in that time. The check is skipped on a network that has no splash logins at all in that time, because there is nothing to compare with.\n\nOnly Guest accounts are touched. Client VPN users, 802.1X users and dashboard administrators are always kept.\nReport Only is True by default. Review the report before setting it to False. Removal cannot be undone.\nUp to 500 guests are removed per network per run; run it again for the rest.\n\nPrerequisites: a Meraki target with full access to the organization, and a tag on the networks to process.",
+      "display_name": "Remove Expired and Inactive Guest Users",
+      "runtime_user": {
+        "target_default": true
+      },
+      "target": {
+        "target_type": "meraki.endpoint",
+        "specify_on_workflow_start": true
+      }
+    },
+    "object_type": "definition_workflow",
+    "actions": [
+      {
+        "unique_name": "definition_activity_030UV8861KK2F4PysayDJU2YeTXky3BmVBK",
+        "name": "Group",
+        "title": "Validate Inputs",
+        "type": "logic.group",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "Validate Inputs",
+          "skip_execution": false,
+          "description": "Stop early when an input is missing or out of range.",
+          "display_as_suggestion": false
+        },
+        "object_type": "definition_activity",
+        "actions": [
+          {
+            "unique_name": "definition_activity_030UV87EKDU3M0HBoAt7jSLpvS2nFY9apCY",
+            "name": "Execute Python Script",
+            "title": "Check Inputs",
+            "type": "python3.script",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Check Inputs",
+              "skip_execution": false,
+              "description": "Rejects empty or out-of-range inputs before any API call. An empty tag must never match every network.",
+              "action_timeout": 180,
+              "script": "import json\nimport sys\n\nif len(sys.argv) != 4:\n    inputError, tag, days = \"Organization Name or ID, Network Tag and Inactive Days are all required.\", \"\", 0\nelse:\n    org, tag, days_text = (value.strip() for value in sys.argv[1:4])\n    inputError = \"ok\"\n    try:\n        days = int(days_text)\n    except ValueError:\n        days = -1\n    if not org:\n        inputError = \"Organization Name or ID is required.\"\n    elif not tag or any(c.isspace() or c == \",\" for c in tag):\n        inputError = \"Network Tag must be exactly one tag, without spaces or commas.\"\n    elif not 0 <= days <= 90:\n        inputError = \"Inactive Days must be from 0 to 90.\"\n\ntagList = json.dumps([tag])\ntimespan = str(max(days, 1) * 86400)\n",
+              "script_arguments": [
+                "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru$",
+                "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84JUHEGP5A76tRLsgHxhSrN3CRgKZt$",
+                "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84MSFX0A4iWPeB4AeFAIf6CtrpgXCf$"
+              ],
+              "script_queries": [
+                {
+                  "script_query": "inputError",
+                  "script_query_name": "inputError",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "tagList",
+                  "script_query_name": "tagList",
+                  "script_query_type": "array"
+                },
+                {
+                  "script_query": "timespan",
+                  "script_query_name": "timespan",
+                  "script_query_type": "string"
+                }
+              ]
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UV882GSI346vvMizzye75byIub9LsCM2",
+            "name": "Condition Block",
+            "title": "Are the Inputs Valid?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Are the Inputs Valid?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UV87Q0WUSQ6oNYpN1BrXEYcdLnElEp7c",
+                "name": "Condition Branch",
+                "title": "No, Stop",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "No, Stop",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UV87EKDU3M0HBoAt7jSLpvS2nFY9apCY.output.script_queries.inputError$",
+                    "operator": "ne",
+                    "right_operand": "ok"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UV87ES8VAF4QAWkMASg3VEtScDUYvVka",
+                    "name": "Set Variables",
+                    "title": "Set Failure Outputs",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Set Failure Outputs",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85R80NY81MijjaNI2TOHTqFubbAU11$",
+                          "variable_value_new": "400"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85TBV4PZ1Dg0qrUc3pgG3mSDmb8IeI$",
+                          "variable_value_new": "$activity.definition_activity_030UV87EKDU3M0HBoAt7jSLpvS2nFY9apCY.output.script_queries.inputError$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV864ZZ52Z3i1jRR1gwBCAMyfIZwyhSf$",
+                          "variable_value_new": "$activity.definition_activity_030UV87EKDU3M0HBoAt7jSLpvS2nFY9apCY.output.script_queries.inputError$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85CYLF5P3LLK7RsaelhffXVbySNmNp$",
+                          "variable_value_new": "$activity.definition_activity_030UV87EKDU3M0HBoAt7jSLpvS2nFY9apCY.output.script_queries.inputError$"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UV87GXF9EY7eLSZ85yegHCWaBFMECvgV",
+                    "name": "Completed",
+                    "title": "Stop the Run",
+                    "type": "logic.completed",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Stop the Run",
+                      "skip_execution": false,
+                      "completion_type": "failed-completed",
+                      "result_message": "$activity.definition_activity_030UV87EKDU3M0HBoAt7jSLpvS2nFY9apCY.output.script_queries.inputError$"
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "unique_name": "definition_activity_030UV8GYP16EP7WVd0osG3lTEbI7j8rSyTE",
+        "name": "Group",
+        "title": "Find the Organization",
+        "type": "logic.group",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "Find the Organization",
+          "skip_execution": false,
+          "description": "Turn the organization name or ID into an ID.",
+          "display_as_suggestion": false
+        },
+        "object_type": "definition_activity",
+        "actions": [
+          {
+            "unique_name": "definition_activity_030UV8FG31A691EiJyZW8hF7GnWklHDlBzX",
+            "name": "Meraki - Get Organization By Name or ID",
+            "title": "Get Organization",
+            "type": "workflow.sub_workflow",
+            "base_type": "subworkflow",
+            "properties": {
+              "continue_on_failure": true,
+              "display_name": "Get Organization",
+              "skip_execution": false,
+              "description": "Looks up the organization by name or ID. The name must match exactly.",
+              "input": {
+                "variable_workflow_02M605GTHU5L72i8goD4nuYixYOvQEFV7rN": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru$",
+                "variable_workflow_02M605GTI1LUG737lDLyzxnE9jwENJNQ08W": false
+              },
+              "runtime_user": {
+                "target_default": true
+              },
+              "target": {
+                "target_type": "meraki.endpoint",
+                "use_workflow_target": true
+              },
+              "workflow_id": "definition_workflow_02M605GS81XN44qr4RBWrJ6Zazk7k0ArIYX",
+              "workflow_name": "Meraki - Get Organization By Name or ID"
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m",
+            "name": "Execute Python Script",
+            "title": "Choose the Organization ID",
+            "type": "python3.script",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Choose the Organization ID",
+              "skip_execution": false,
+              "description": "Stops the run unless exactly the requested organization was found.",
+              "action_timeout": 180,
+              "script": "import sys\n\nif len(sys.argv) != 5:\n    raise ValueError(\"Expected 4 arguments.\")\n\nwanted, status, found, message = (value.strip() for value in sys.argv[1:5])\norganizationId, lookupError, lookupCode = \"\", \"ok\", \"200\"\nif status != \"200\" or not found.isdigit():\n    lookupCode = status if status not in (\"\", \"0\", \"200\") else \"404\"\n    lookupError = \"Could not find the organization %s. Names are case-sensitive. %s\" % (wanted, message)\nelif wanted.isdigit() and found != wanted:\n    lookupCode = \"400\"\n    lookupError = \"%s is the name of an organization with a different ID. Enter that organization's ID instead.\" % wanted\nelse:\n    organizationId = found\n",
+              "script_arguments": [
+                "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru$",
+                "$activity.definition_activity_030UV8FG31A691EiJyZW8hF7GnWklHDlBzX.output.variable_workflow_02M605GTHEWOW4TGG1xjMEivKqrrMbc2hM3$",
+                "$activity.definition_activity_030UV8FG31A691EiJyZW8hF7GnWklHDlBzX.output.variable_workflow_02M605GTJITQP1fcLQlR8CLYAHoMomGWZvE$",
+                "$activity.definition_activity_030UV8FG31A691EiJyZW8hF7GnWklHDlBzX.output.variable_workflow_02M626PI3Q2OV0mssfVdKVoL7b05VXvEYFK$"
+              ],
+              "script_queries": [
+                {
+                  "script_query": "organizationId",
+                  "script_query_name": "organizationId",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "lookupError",
+                  "script_query_name": "lookupError",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "lookupCode",
+                  "script_query_name": "lookupCode",
+                  "script_query_type": "string"
+                }
+              ]
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UV8GOEW1Z965aYExGZQNL043S3Cuucrf",
+            "name": "Condition Block",
+            "title": "Was the Organization Found?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Was the Organization Found?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UV8GCRLW6D4bo20mKO5hrt0ElUbVsC5E",
+                "name": "Condition Branch",
+                "title": "No, Stop",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "No, Stop",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.lookupError$",
+                    "operator": "ne",
+                    "right_operand": "ok"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UV8FW13MV90NTfqzbbqIkrbXqVGZkVdP",
+                    "name": "Set Variables",
+                    "title": "Set Failure Outputs",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Set Failure Outputs",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85R80NY81MijjaNI2TOHTqFubbAU11$",
+                          "variable_value_new": "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.lookupCode$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85TBV4PZ1Dg0qrUc3pgG3mSDmb8IeI$",
+                          "variable_value_new": "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.lookupError$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV864ZZ52Z3i1jRR1gwBCAMyfIZwyhSf$",
+                          "variable_value_new": "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.lookupError$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85CYLF5P3LLK7RsaelhffXVbySNmNp$",
+                          "variable_value_new": "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.lookupError$"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UV8FY0NNMB1XlIylGLKp9zxKwy62kjgE",
+                    "name": "Completed",
+                    "title": "Stop the Run",
+                    "type": "logic.completed",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Stop the Run",
+                      "skip_execution": false,
+                      "completion_type": "failed-completed",
+                      "result_message": "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.lookupError$"
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "unique_name": "definition_activity_030UV8AF0IKFX3IyKMVOnqGW9VuzLK4YBHN",
+        "name": "Group",
+        "title": "Find Tagged Networks",
+        "type": "logic.group",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "Find Tagged Networks",
+          "skip_execution": false,
+          "description": "Find the networks to process.",
+          "display_as_suggestion": false
+        },
+        "object_type": "definition_activity",
+        "actions": [
+          {
+            "unique_name": "definition_activity_030UV88FV8ADX1Hwoz1OqfZRBTUfdJBJTPs",
+            "name": "Meraki - Get Organization Networks",
+            "title": "Get Networks With the Tag",
+            "type": "workflow.atomic_workflow",
+            "base_type": "subworkflow",
+            "properties": {
+              "continue_on_failure": true,
+              "display_name": "Get Networks With the Tag",
+              "skip_execution": false,
+              "description": "Lists networks that carry the tag.",
+              "atomic": {
+                "atomic_group": "Cisco Meraki",
+                "atomic_subgroup": "Networks"
+              },
+              "input": {
+                "variable_workflow_02L9TZH6C81473IDtFQ0NIzW3jmXrgchtN9": "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.organizationId$",
+                "variable_workflow_02LEUL5GOHN9T53T7jFQx3T2Yo04p5Xuz0r": false,
+                "variable_workflow_02LNK5WW0RD2A20mG7v1G7gsyE2N2RrKdQd": "",
+                "variable_workflow_02LNK5WW0RTCB1AXbOwJOBVWvUx1wdyKtkt": "withAnyTags",
+                "variable_workflow_02LNK5WW0S5E21Q9biFSXTiLbHr7cWP2K7y": "",
+                "variable_workflow_02LNK5WW0SE2H1zmchhUHyfX7L0XGvKmB7W": 1000,
+                "variable_workflow_02LNK5WW0SM7R5SjIvnnytN6vYzR7wfDHeE": "$activity.definition_activity_030UV87EKDU3M0HBoAt7jSLpvS2nFY9apCY.output.script_queries.tagList$",
+                "variable_workflow_02LNK5WW0STMX38BXiY2IvPQoHQliJHSCgE": [],
+                "variable_workflow_02LNK5WW0T0NX26NyApdlTn355uYJwcQGqW": "",
+                "variable_workflow_02LNK5WW0T92U1HJd1sxzFrmVvwxy7NVaQn": ""
+              },
+              "runtime_user": {
+                "target_default": true
+              },
+              "target": {
+                "target_type": "meraki.endpoint",
+                "use_workflow_target": true
+              },
+              "workflow_id": "definition_workflow_02L9TZH5W95870XebPF2g8kSyIYcawUvljX",
+              "workflow_name": "Meraki - Get Organization Networks"
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UV89QDRPTP0hMbG6oPuzknVmavBpH17q",
+            "name": "Condition Block",
+            "title": "Did the Network Lookup Work?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Did the Network Lookup Work?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UV89DH9ZW95kffb3qOontbThSZRtFeYv",
+                "name": "Condition Branch",
+                "title": "No, Stop",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "No, Stop",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UV88FV8ADX1Hwoz1OqfZRBTUfdJBJTPs.output.variable_workflow_02L9TZH6C9HVU3eHnLNP91ZKEfJOnaYpBsh$",
+                    "operator": "ne",
+                    "right_operand": 200
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UV88WM00282LBncDuOhDIg9VPjFTYf8F",
+                    "name": "Set Variables",
+                    "title": "Set Failure Outputs",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Set Failure Outputs",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85R80NY81MijjaNI2TOHTqFubbAU11$",
+                          "variable_value_new": "$activity.definition_activity_030UV88FV8ADX1Hwoz1OqfZRBTUfdJBJTPs.output.variable_workflow_02L9TZH6C9HVU3eHnLNP91ZKEfJOnaYpBsh$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85TBV4PZ1Dg0qrUc3pgG3mSDmb8IeI$",
+                          "variable_value_new": "Could not list networks. Check the organization and the target's access."
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV864ZZ52Z3i1jRR1gwBCAMyfIZwyhSf$",
+                          "variable_value_new": "$activity.definition_activity_030UV88FV8ADX1Hwoz1OqfZRBTUfdJBJTPs.output.variable_workflow_02L9TZH6C9OFH6vfd2aZL0UruYGmQNXc5Od$"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85CYLF5P3LLK7RsaelhffXVbySNmNp$",
+                          "variable_value_new": "Could not list networks. Check the organization and the target's access."
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UV88ZYB0MI75lDMiWEIZvGGCcDjOpIWA",
+                    "name": "Completed",
+                    "title": "Stop the Run",
+                    "type": "logic.completed",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Stop the Run",
+                      "skip_execution": false,
+                      "completion_type": "failed-completed",
+                      "result_message": "Could not list networks. Check the organization and the target's access."
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "unique_name": "definition_activity_030UV88G559F65NQnejQG4ekvr31csfrOeA",
+            "name": "Execute Python Script",
+            "title": "Keep Exact Tag Matches",
+            "type": "python3.script",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Keep Exact Tag Matches",
+              "skip_execution": false,
+              "description": "Checks the tag again in the response, so a network without the exact tag can never be processed.",
+              "action_timeout": 180,
+              "script": "import json\nimport sys\n\nif len(sys.argv) != 3:\n    raise ValueError(\"Expected the tag and the list of networks.\")\n\ntag = sys.argv[1].strip()\nmatches = [\n    {\"id\": n[\"id\"], \"name\": n[\"name\"]}\n    for n in json.loads(sys.argv[2])\n    if tag in (n.get(\"tags\") or [])\n]\nnetworksJson = json.dumps(matches)\nnetworkCount = len(matches)\n",
+              "script_arguments": [
+                "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84JUHEGP5A76tRLsgHxhSrN3CRgKZt$",
+                "$activity.definition_activity_030UV88FV8ADX1Hwoz1OqfZRBTUfdJBJTPs.output.variable_workflow_02L9TZH6C8OZI7c9t9Z0h0JHAbqCc7LuTGT$"
+              ],
+              "script_queries": [
+                {
+                  "script_query": "networksJson",
+                  "script_query_name": "networksJson",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "networkCount",
+                  "script_query_name": "networkCount",
+                  "script_query_type": "integer"
+                }
+              ]
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UV8ADC35VW31R2WICmcfhSIQ7TYjqtzw",
+            "name": "Condition Block",
+            "title": "Were Any Networks Found?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Were Any Networks Found?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UV8AC5MJZZ16x83eyGfHbVDvLNmH8utp",
+                "name": "Condition Branch",
+                "title": "None, Stop",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "None, Stop",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UV88G559F65NQnejQG4ekvr31csfrOeA.output.script_queries.networkCount$",
+                    "operator": "eq",
+                    "right_operand": 0
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UV89R3WZW73umW8OeAqg3203zFwtUMe8",
+                    "name": "Set Variables",
+                    "title": "Set Failure Outputs",
+                    "type": "core.set_multiple_variables",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Set Failure Outputs",
+                      "skip_execution": false,
+                      "variables_to_update": [
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85R80NY81MijjaNI2TOHTqFubbAU11$",
+                          "variable_value_new": "404"
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85TBV4PZ1Dg0qrUc3pgG3mSDmb8IeI$",
+                          "variable_value_new": "No network has the tag $workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84JUHEGP5A76tRLsgHxhSrN3CRgKZt$."
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV864ZZ52Z3i1jRR1gwBCAMyfIZwyhSf$",
+                          "variable_value_new": "No network has the tag $workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84JUHEGP5A76tRLsgHxhSrN3CRgKZt$. Tags are case-sensitive."
+                        },
+                        {
+                          "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85CYLF5P3LLK7RsaelhffXVbySNmNp$",
+                          "variable_value_new": "No network has the tag $workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84JUHEGP5A76tRLsgHxhSrN3CRgKZt$."
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UV8A459KEB00mkUxG0wRLmdNk3vEl3CA",
+                    "name": "Completed",
+                    "title": "Stop the Run",
+                    "type": "logic.completed",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Stop the Run",
+                      "skip_execution": false,
+                      "completion_type": "failed-completed",
+                      "result_message": "No network has the tag $workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84JUHEGP5A76tRLsgHxhSrN3CRgKZt$."
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "unique_name": "definition_activity_030UV8AGMM65I5zoa3FaPoB6cDRKOCJXeMg",
+        "name": "Read Table from JSON",
+        "title": "Read Networks Into a Table",
+        "type": "corejava.read_table_from_json",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "Read Networks Into a Table",
+          "skip_execution": false,
+          "description": "One row per tagged network.",
+          "action_timeout": 180,
+          "input_json": "$activity.definition_activity_030UV88G559F65NQnejQG4ekvr31csfrOeA.output.script_queries.networksJson$",
+          "jsonpath_query": "$.*",
+          "persist_output": false,
+          "populate_columns": false,
+          "table_columns": [
+            {
+              "column_name": "id",
+              "column_type": "string"
+            },
+            {
+              "column_name": "name",
+              "column_type": "string"
+            }
+          ]
+        },
+        "object_type": "definition_activity"
+      },
+      {
+        "unique_name": "definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb",
+        "name": "For Each",
+        "title": "For Each Tagged Network",
+        "type": "logic.for_each",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "For Each Tagged Network",
+          "skip_execution": false,
+          "description": "Review and clean up one network at a time.",
+          "source_array": "$activity.definition_activity_030UV8AGMM65I5zoa3FaPoB6cDRKOCJXeMg.output.read_table_from_json$"
+        },
+        "object_type": "definition_activity",
+        "actions": [
+          {
+            "unique_name": "definition_activity_030UV8DNTXAKM65RVoOCBSNUdXnA2hg4Nes",
+            "name": "Group",
+            "title": "Review Guest Users",
+            "type": "logic.group",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Review Guest Users",
+              "skip_execution": false,
+              "description": "Read the users and recent logins, then decide who to flag.",
+              "display_as_suggestion": false
+            },
+            "object_type": "definition_activity",
+            "actions": [
+              {
+                "unique_name": "definition_activity_030UV8AYML4M014EKjCQF0e3EqruM9EUkt9",
+                "name": "Meraki - Get Network Meraki Auth Users",
+                "title": "Get Meraki Auth Users",
+                "type": "workflow.atomic_workflow",
+                "base_type": "subworkflow",
+                "properties": {
+                  "continue_on_failure": true,
+                  "display_name": "Get Meraki Auth Users",
+                  "skip_execution": false,
+                  "description": "Reads the list shown under Network-wide > Configure > Users.",
+                  "atomic": {
+                    "atomic_group": "Cisco Meraki",
+                    "atomic_subgroup": "Networks"
+                  },
+                  "input": {
+                    "variable_workflow_02OARCDO210XC5MDCSiXEtxUaeCXRD1MfVY": "$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].id$"
+                  },
+                  "runtime_user": {
+                    "target_default": true
+                  },
+                  "target": {
+                    "target_type": "meraki.endpoint",
+                    "use_workflow_target": true
+                  },
+                  "workflow_id": "definition_workflow_02OARCDO20ZDS23PwSRvz7FUHMIq3V7EaH8",
+                  "workflow_name": "Meraki - Get Network Meraki Auth Users"
+                },
+                "object_type": "definition_activity"
+              },
+              {
+                "unique_name": "definition_activity_030UV8B3IK4BM1PjuTiLtK5RFpwHYL2Wowr",
+                "name": "Meraki - Get Network Splash Login Attempts",
+                "title": "Get Splash Logins",
+                "type": "workflow.atomic_workflow",
+                "base_type": "subworkflow",
+                "properties": {
+                  "continue_on_failure": true,
+                  "display_name": "Get Splash Logins",
+                  "skip_execution": false,
+                  "description": "The user list has no last-login field, so recent splash logins are used to judge inactivity.",
+                  "atomic": {
+                    "atomic_group": "Cisco Meraki",
+                    "atomic_subgroup": "Networks"
+                  },
+                  "input": {
+                    "variable_workflow_02OARCF4URALS0xYKIvcOZGa0SiOYngrs2E": "$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].id$",
+                    "variable_workflow_02P69985HSKEW2Ovmv73TpVylvRfGeyuLXa": "",
+                    "variable_workflow_02P69985HSL6O6l6grPf52FBTIfjaXqJ0Sx": "",
+                    "variable_workflow_02P69985HSLYG5NFlhRYDPA0nPDHhl2y0pk": "$activity.definition_activity_030UV87EKDU3M0HBoAt7jSLpvS2nFY9apCY.output.script_queries.timespan$"
+                  },
+                  "runtime_user": {
+                    "target_default": true
+                  },
+                  "target": {
+                    "target_type": "meraki.endpoint",
+                    "use_workflow_target": true
+                  },
+                  "workflow_id": "definition_workflow_02OARCF4UR7IO5yokbzIcYh0kmSoFrR5QvU",
+                  "workflow_name": "Meraki - Get Network Splash Login Attempts"
+                },
+                "object_type": "definition_activity"
+              },
+              {
+                "unique_name": "definition_activity_030UV8BHYGMH033YYdmccXJwy579pBZ8mhH",
+                "name": "Execute Python Script",
+                "title": "Find Expired and Inactive Guests",
+                "type": "python3.script",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "Find Expired and Inactive Guests",
+                  "skip_execution": false,
+                  "description": "Flags Guest accounts only. Client VPN users, 802.1X users and dashboard administrators are never flagged. When the data is missing or unclear the guest is kept.",
+                  "action_timeout": 180,
+                  "script": "import json\nimport re\nimport sys\nfrom datetime import datetime, timedelta, timezone\nfrom urllib.parse import quote\n\nMAX_PER_RUN = 500\n\nif len(sys.argv) != 8:\n    raise ValueError(\"Expected 7 arguments.\")\n\n(network_id, network_name, days_text, users_status, logins_status,\n users_body, logins_body) = sys.argv[1:8]\ndays = int(days_text)\nnow = datetime.now(timezone.utc)\n\n\ndef parse_time(value):\n    \"\"\"Return a UTC time, or None for 'Never', empty or unreadable values.\"\"\"\n    match = re.match(r\"(\\d{4}-\\d\\d-\\d\\d)[T ](\\d\\d:\\d\\d:\\d\\d)(\\.\\d+)?(Z| UTC|\\+00:00)?$\", str(value or \"\"))\n    if not match:\n        return None\n    parsed = datetime.strptime(match.group(1) + \" \" + match.group(2), \"%Y-%m-%d %H:%M:%S\")\n    return parsed.replace(tzinfo=timezone.utc)\n\n\ndef describe(authorization):\n    \"\"\"Return the SSID name and expiry of one authorization, as shown in the report.\"\"\"\n    expires = parse_time(authorization.get(\"expiresAt\"))\n    return (\n        str(authorization.get(\"authorizedZone\") or \"SSID number %s\" % authorization.get(\"ssidNumber\")),\n        expires.strftime(\"%Y-%m-%d %H:%M UTC\") if expires else str(authorization.get(\"expiresAt\") or \"unknown\"),\n    )\n\n\ndef load_list(status, body):\n    \"\"\"Return the response as a list, or None when the call failed.\"\"\"\n    if str(status).strip() != \"200\":\n        return None\n    try:\n        data = json.loads(body)\n    except ValueError:\n        return None\n    return data if isinstance(data, list) else None\n\n\nusers = load_list(users_status, users_body)\nlogins = load_list(logins_status, logins_body)\n\n# Any login that did not clearly fail counts as activity.\nactive = {\n    str(entry.get(\"login\") or \"\").strip().lower()\n    for entry in logins or []\n    if str(entry.get(\"authorization\") or \"\").lower() not in (\"failure\", \"failed\", \"denied\")\n}\nactive.discard(\"\")\n\nif days == 0:\n    inactivity = \"off\"\nelif logins is None:\n    inactivity = \"skipped, splash logins could not be read\"\nelif not active:\n    inactivity = \"skipped, no splash logins in the last %d days\" % days\nelse:\n    inactivity = \"checked\"\n\nguests = [\n    u for u in users or []\n    if u.get(\"accountType\") == \"Guest\" and u.get(\"isAdmin\") is False and u.get(\"id\")\n]\nflagged = []\nfor user in guests:\n    authorizations = user.get(\"authorizations\") or []\n    expiries = [parse_time(a.get(\"expiresAt\")) for a in authorizations]\n    created = parse_time(user.get(\"createdAt\"))\n    email = str(user.get(\"email\") or \"\").strip().lower()\n    if expiries and all(e is not None and e < now for e in expiries):\n        reason = \"Expired\"\n    elif (inactivity == \"checked\" and email and email not in active\n          and created is not None and created < now - timedelta(days=days)):\n        reason = \"Inactive, no login in %d days\" % days\n    else:\n        continue\n    flagged.append({\n        \"event\": \"flag\", \"networkId\": network_id, \"userId\": user[\"id\"],\n        \"urlId\": quote(user[\"id\"], safe=\"=\"), \"email\": user.get(\"email\"),\n        \"name\": user.get(\"name\"), \"reason\": reason,\n        \"access\": [describe(a) for a in authorizations],\n    })\n\ndeferred = max(len(flagged) - MAX_PER_RUN, 0)\nflagged = flagged[:MAX_PER_RUN]\nsummary = {\n    \"event\": \"network\", \"networkId\": network_id, \"name\": network_name,\n    \"guests\": len(guests), \"inactivity\": inactivity, \"deferred\": deferred,\n    \"error\": \"\" if users is not None else \"users could not be read (HTTP %s)\" % users_status,\n}\n\nflaggedJson = json.dumps(flagged)\nflaggedCount = len(flagged)\nlogLines = \"\\n\".join(json.dumps(line) for line in [summary] + flagged)\n",
+                  "script_arguments": [
+                    "$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].id$",
+                    "$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].name$",
+                    "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84MSFX0A4iWPeB4AeFAIf6CtrpgXCf$",
+                    "$activity.definition_activity_030UV8AYML4M014EKjCQF0e3EqruM9EUkt9.output.variable_workflow_02OARCDO2138O2YCT6dMwzHT4icq3Oc0jcV$",
+                    "$activity.definition_activity_030UV8B3IK4BM1PjuTiLtK5RFpwHYL2Wowr.output.variable_workflow_02OARCF4URC5C5GliCpNLNJedxLsOa484WE$",
+                    "$activity.definition_activity_030UV8AYML4M014EKjCQF0e3EqruM9EUkt9.output.variable_workflow_02OARCDO214S827RM6Zo6EFtv6Q79ASmzsl$",
+                    "$activity.definition_activity_030UV8B3IK4BM1PjuTiLtK5RFpwHYL2Wowr.output.variable_workflow_02OARCF4URDOW2z0RG7Mdtg4gsh0M6sPpHT$"
+                  ],
+                  "script_queries": [
+                    {
+                      "script_query": "flaggedJson",
+                      "script_query_name": "flaggedJson",
+                      "script_query_type": "string"
+                    },
+                    {
+                      "script_query": "flaggedCount",
+                      "script_query_name": "flaggedCount",
+                      "script_query_type": "integer"
+                    },
+                    {
+                      "script_query": "logLines",
+                      "script_query_name": "logLines",
+                      "script_query_type": "string"
+                    }
+                  ]
+                },
+                "object_type": "definition_activity"
+              },
+              {
+                "unique_name": "definition_activity_030UV8BX0HZEH5MGFcNWowL2LPYahBDXv04",
+                "name": "Set Variables",
+                "title": "Add Review to the Run Log",
+                "type": "core.set_multiple_variables",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "Add Review to the Run Log",
+                  "skip_execution": false,
+                  "variables_to_update": [
+                    {
+                      "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.local.variable_workflow_030UV87E0OAL24uadI2vfA5MOvWDYLnVMUZ$",
+                      "variable_value_new": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.local.variable_workflow_030UV87E0OAL24uadI2vfA5MOvWDYLnVMUZ$\n$activity.definition_activity_030UV8BHYGMH033YYdmccXJwy579pBZ8mhH.output.script_queries.logLines$"
+                    }
+                  ]
+                },
+                "object_type": "definition_activity"
+              }
+            ]
+          },
+          {
+            "unique_name": "definition_activity_030UV8DJHRW7L7kdPaIb5nxvfHx4GfJ8JeZ",
+            "name": "Condition Block",
+            "title": "Remove the Flagged Guests?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Remove the Flagged Guests?",
+              "skip_execution": false,
+              "description": "Skipped when Report Only is true or nothing was flagged.",
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UV8DBNZVCQ3LZ0UZg8DSnEpKWB8pjhc2",
+                "name": "Condition Branch",
+                "title": "Yes, Remove Them",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "Yes, Remove Them",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": {
+                      "left_operand": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV850JJT6C1nXZKdtBvFVxnMeYKMDVzi$",
+                      "operator": "eq",
+                      "right_operand": false
+                    },
+                    "operator": "and",
+                    "right_operand": {
+                      "left_operand": "$activity.definition_activity_030UV8BHYGMH033YYdmccXJwy579pBZ8mhH.output.script_queries.flaggedCount$",
+                      "operator": "gt",
+                      "right_operand": 0
+                    }
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UV8C31QZS065PXTycvAizsscIws7wIjW",
+                    "name": "Read Table from JSON",
+                    "title": "Read Flagged Guests Into a Table",
+                    "type": "corejava.read_table_from_json",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Read Flagged Guests Into a Table",
+                      "skip_execution": false,
+                      "description": "One row per guest to remove.",
+                      "action_timeout": 180,
+                      "input_json": "$activity.definition_activity_030UV8BHYGMH033YYdmccXJwy579pBZ8mhH.output.script_queries.flaggedJson$",
+                      "jsonpath_query": "$.*",
+                      "persist_output": false,
+                      "populate_columns": false,
+                      "table_columns": [
+                        {
+                          "column_name": "userId",
+                          "column_type": "string"
+                        },
+                        {
+                          "column_name": "urlId",
+                          "column_type": "string"
+                        }
+                      ]
+                    },
+                    "object_type": "definition_activity"
+                  },
+                  {
+                    "unique_name": "definition_activity_030UV8CBGAU0R6knOImR3e87CO4NBRcWxor",
+                    "name": "For Each",
+                    "title": "For Each Flagged Guest",
+                    "type": "logic.for_each",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "For Each Flagged Guest",
+                      "skip_execution": false,
+                      "description": "Remove one guest at a time.",
+                      "source_array": "$activity.definition_activity_030UV8C31QZS065PXTycvAizsscIws7wIjW.output.read_table_from_json$"
+                    },
+                    "object_type": "definition_activity",
+                    "actions": [
+                      {
+                        "unique_name": "definition_activity_030UV8CJM1GZM6PkflA1M8DoJjtTOVVXtxq",
+                        "name": "Meraki - Delete Network Meraki Auth User",
+                        "title": "Remove Guest User",
+                        "type": "workflow.atomic_workflow",
+                        "base_type": "subworkflow",
+                        "properties": {
+                          "continue_on_failure": true,
+                          "display_name": "Remove Guest User",
+                          "skip_execution": false,
+                          "description": "Removes the guest's access to this network, and deletes the account when no other network in the organization uses it.",
+                          "atomic": {
+                            "atomic_group": "Cisco Meraki",
+                            "atomic_subgroup": "Networks"
+                          },
+                          "input": {
+                            "variable_workflow_02OARCDQBPSZC2apsy54ltkgHKWYY4AvvRD": "$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].id$",
+                            "variable_workflow_02OARCDQBPTR43an7yaMzQVSL5ITLkAjOCa": "$activity.definition_activity_030UV8CBGAU0R6knOImR3e87CO4NBRcWxor.input.source_array[@].urlId$",
+                            "variable_workflow_02OARCDQBPUIW6dlmiIYRo0UydjmvEDvekB": false,
+                            "variable_workflow_02P6996NSJ3XC4jaaMPQ3Ydy6Ri4JG9mX8g": "true"
+                          },
+                          "runtime_user": {
+                            "target_default": true
+                          },
+                          "target": {
+                            "target_type": "meraki.endpoint",
+                            "use_workflow_target": true
+                          },
+                          "workflow_id": "definition_workflow_02OARCDQBPOCO0Hf6c9lT1vKBa6DAq0gq6e",
+                          "workflow_name": "Meraki - Delete Network Meraki Auth User"
+                        },
+                        "object_type": "definition_activity"
+                      },
+                      {
+                        "unique_name": "definition_activity_030UV8CZEMS0123wHmBS1Ljij5vghey83ew",
+                        "name": "Set Variables",
+                        "title": "Add Removal to the Run Log",
+                        "type": "core.set_multiple_variables",
+                        "base_type": "activity",
+                        "properties": {
+                          "continue_on_failure": false,
+                          "display_name": "Add Removal to the Run Log",
+                          "skip_execution": false,
+                          "variables_to_update": [
+                            {
+                              "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.local.variable_workflow_030UV87E0OAL24uadI2vfA5MOvWDYLnVMUZ$",
+                              "variable_value_new": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.local.variable_workflow_030UV87E0OAL24uadI2vfA5MOvWDYLnVMUZ$\n{\"event\":\"delete\",\"networkId\":\"$activity.definition_activity_030UV8AKB9P7S6V66FpSv1w1oCCsAiFhoLb.input.source_array[@].id$\",\"userId\":\"$activity.definition_activity_030UV8CBGAU0R6knOImR3e87CO4NBRcWxor.input.source_array[@].userId$\",\"status\":\"$activity.definition_activity_030UV8CJM1GZM6PkflA1M8DoJjtTOVVXtxq.output.variable_workflow_02OARCDQBPW2G5t4l6U3515JRbokSoNfOnq$\"}"
+                            }
+                          ]
+                        },
+                        "object_type": "definition_activity"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "unique_name": "definition_activity_030UV8EZOTRUE4NUxybfMhhLBsTeOdu8CzS",
+        "name": "Group",
+        "title": "Report",
+        "type": "logic.group",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "display_name": "Report",
+          "skip_execution": false,
+          "description": "Summarize the run and set the outputs.",
+          "display_as_suggestion": false
+        },
+        "object_type": "definition_activity",
+        "actions": [
+          {
+            "unique_name": "definition_activity_030UV8DP7R7TF0YPXKbiDorcg3FVI3eMPsD",
+            "name": "Execute Python Script",
+            "title": "Build Report",
+            "type": "python3.script",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Build Report",
+              "skip_execution": false,
+              "description": "Turns the run log into the outputs.",
+              "action_timeout": 180,
+              "script": "import json\nimport sys\n\nif len(sys.argv) != 7:\n    raise ValueError(\"Expected 6 arguments.\")\n\ntag, days, report_only_text, log, org, org_id = sys.argv[1:7]\nreport_only = report_only_text.strip().lower() != \"false\"\nevents = [json.loads(line) for line in log.splitlines() if line.strip()]\nnetworks = [e for e in events if e[\"event\"] == \"network\"]\nflags = [e for e in events if e[\"event\"] == \"flag\"]\nstatuses = {(e[\"networkId\"], e[\"userId\"]): e[\"status\"] for e in events if e[\"event\"] == \"delete\"}\nnames = {n[\"networkId\"]: n[\"name\"] for n in networks}\n\n\ndef cell(value):\n    return str(value or \"\").replace(\"|\", \"/\").replace(\"\\n\", \" \")\n\n\nerrors = [\"%s: %s\" % (n[\"name\"], n[\"error\"]) for n in networks if n[\"error\"]]\nremoved = 0\nrows = []\nfor flag in flags:\n    if report_only:\n        outcome = \"Would be removed\"\n    else:\n        status = str(statuses.get((flag[\"networkId\"], flag[\"userId\"]), \"no response\"))\n        if status in (\"200\", \"202\", \"204\"):\n            removed += 1\n            outcome = \"Removed\"\n        else:\n            outcome = \"Not removed (%s)\" % status\n            errors.append(\"%s: %s was not removed (%s)\" % (names[flag[\"networkId\"]], flag[\"email\"], status))\n    rows.append(\"| \" + \" | \".join(cell(v) for v in (\n        names[flag[\"networkId\"]], flag[\"email\"], flag[\"name\"], flag[\"reason\"],\n        \"; \".join(ssid for ssid, _ in flag[\"access\"]), \"; \".join(expires for _, expires in flag[\"access\"]), outcome)) + \" |\")\n\nflagged = len(flags)\nstatusCode = \"207\" if errors else \"200\"\nstatusMessage = \"%s%d guest users flagged and %d removed across %d networks tagged %s.\" % (\n    \"Report only: \" if report_only else \"\", flagged, removed, len(networks), tag)\nif errors:\n    statusMessage += \" %d errors.\" % len(errors)\nerrorText = \"\\n\".join(errors)\n\norganization = org_id if org.strip() == org_id else \"%s (%s)\" % (cell(org.strip()), org_id)\nlines = [\"# Guest user cleanup\", \"\", statusMessage, \"\", \"Organization: \" + organization, \"\",\n         \"| Network | Guest users | Inactivity check | Left for next run |\", \"|---|---|---|---|\"]\nfor n in networks:\n    lines.append(\"| %s | %s | %s | %d |\" % (\n        cell(n[\"name\"]), \"unknown\" if n[\"error\"] else n[\"guests\"], n[\"inactivity\"], n[\"deferred\"]))\nif rows:\n    lines += [\"\", \"| Network | Email | Name | Reason | SSID | Expires | Outcome |\", \"|---|---|---|---|---|---|---|\"] + rows\n    lines += [\"\", \"A guest can be listed here but missing from Network-wide > Configure > Users, \"\n              \"for example when the SSID has been disabled since the guest was added.\"]\nif errors:\n    lines += [\"\", \"Errors:\"] + [\"- \" + e for e in errors]\nreport = \"\\n\".join(lines)\n",
+              "script_arguments": [
+                "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84JUHEGP5A76tRLsgHxhSrN3CRgKZt$",
+                "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV84MSFX0A4iWPeB4AeFAIf6CtrpgXCf$",
+                "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV850JJT6C1nXZKdtBvFVxnMeYKMDVzi$",
+                "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.local.variable_workflow_030UV87E0OAL24uadI2vfA5MOvWDYLnVMUZ$",
+                "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.input.variable_workflow_030UV848EW5DX1BTLRu1WNWy98NXt6mgcru$",
+                "$activity.definition_activity_030UV8FH8WT7R2S5261Vnp2lWFi1TmAqz0m.output.script_queries.organizationId$"
+              ],
+              "script_queries": [
+                {
+                  "script_query": "report",
+                  "script_query_name": "report",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "statusCode",
+                  "script_query_name": "statusCode",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "statusMessage",
+                  "script_query_name": "statusMessage",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "errorText",
+                  "script_query_name": "errorText",
+                  "script_query_type": "string"
+                },
+                {
+                  "script_query": "flagged",
+                  "script_query_name": "flagged",
+                  "script_query_type": "integer"
+                },
+                {
+                  "script_query": "removed",
+                  "script_query_name": "removed",
+                  "script_query_type": "integer"
+                }
+              ]
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UV8DWV8ISK0SEZznlT2NzmZ2GcHu0LTB",
+            "name": "Set Variables",
+            "title": "Set Outputs",
+            "type": "core.set_multiple_variables",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Set Outputs",
+              "skip_execution": false,
+              "variables_to_update": [
+                {
+                  "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85CYLF5P3LLK7RsaelhffXVbySNmNp$",
+                  "variable_value_new": "$activity.definition_activity_030UV8DP7R7TF0YPXKbiDorcg3FVI3eMPsD.output.script_queries.report$"
+                },
+                {
+                  "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85R80NY81MijjaNI2TOHTqFubbAU11$",
+                  "variable_value_new": "$activity.definition_activity_030UV8DP7R7TF0YPXKbiDorcg3FVI3eMPsD.output.script_queries.statusCode$"
+                },
+                {
+                  "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV85TBV4PZ1Dg0qrUc3pgG3mSDmb8IeI$",
+                  "variable_value_new": "$activity.definition_activity_030UV8DP7R7TF0YPXKbiDorcg3FVI3eMPsD.output.script_queries.statusMessage$"
+                },
+                {
+                  "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV864ZZ52Z3i1jRR1gwBCAMyfIZwyhSf$",
+                  "variable_value_new": "$activity.definition_activity_030UV8DP7R7TF0YPXKbiDorcg3FVI3eMPsD.output.script_queries.errorText$"
+                },
+                {
+                  "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV86JSQ0B62TqFr4xpjPdPvQgHvBSiiq$",
+                  "variable_value_new": "$activity.definition_activity_030UV8DP7R7TF0YPXKbiDorcg3FVI3eMPsD.output.script_queries.flagged$"
+                },
+                {
+                  "variable_to_update": "$workflow.definition_workflow_030UV844KURZO41z9iL9CwjOtGClcNAkcAF.output.variable_workflow_030UV86YWOTH87QPxCBS1YSwIEqQmWb4LeX$",
+                  "variable_value_new": "$activity.definition_activity_030UV8DP7R7TF0YPXKbiDorcg3FVI3eMPsD.output.script_queries.removed$"
+                }
+              ]
+            },
+            "object_type": "definition_activity"
+          },
+          {
+            "unique_name": "definition_activity_030UV8EN8CZ8D2s1EZm6TIsnH5LNDVZ3Lkq",
+            "name": "Condition Block",
+            "title": "Did Everything Work?",
+            "type": "logic.if_else",
+            "base_type": "activity",
+            "properties": {
+              "continue_on_failure": false,
+              "display_name": "Did Everything Work?",
+              "skip_execution": false,
+              "conditions": []
+            },
+            "object_type": "definition_activity",
+            "blocks": [
+              {
+                "unique_name": "definition_activity_030UV8E0VMPAD6QDelWiaD7X7J7sLYRxvpS",
+                "name": "Condition Branch",
+                "title": "Yes",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "Yes",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UV8DP7R7TF0YPXKbiDorcg3FVI3eMPsD.output.script_queries.statusCode$",
+                    "operator": "eq",
+                    "right_operand": "200"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UV8DY5E7IC4R0wkagmvRqmBkDlJgYX2Q",
+                    "name": "Completed",
+                    "title": "Completed",
+                    "type": "logic.completed",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Completed",
+                      "skip_execution": false,
+                      "completion_type": "succeeded",
+                      "result_message": "$activity.definition_activity_030UV8DP7R7TF0YPXKbiDorcg3FVI3eMPsD.output.script_queries.statusMessage$"
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              },
+              {
+                "unique_name": "definition_activity_030UV8E93DXA715VMJZ3otce9fN1EyHWWX4",
+                "name": "Condition Branch",
+                "title": "No, Some Steps Failed",
+                "type": "logic.condition_block",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "No, Some Steps Failed",
+                  "skip_execution": false,
+                  "condition": {
+                    "left_operand": "$activity.definition_activity_030UV8DP7R7TF0YPXKbiDorcg3FVI3eMPsD.output.script_queries.statusCode$",
+                    "operator": "ne",
+                    "right_operand": "200"
+                  }
+                },
+                "object_type": "definition_activity",
+                "actions": [
+                  {
+                    "unique_name": "definition_activity_030UV8E58MQ693tZfEyupk9L5tnheO3ad2N",
+                    "name": "Completed",
+                    "title": "Completed With Errors",
+                    "type": "logic.completed",
+                    "base_type": "activity",
+                    "properties": {
+                      "continue_on_failure": false,
+                      "display_name": "Completed With Errors",
+                      "skip_execution": false,
+                      "completion_type": "failed-completed",
+                      "result_message": "$activity.definition_activity_030UV8DP7R7TF0YPXKbiDorcg3FVI3eMPsD.output.script_queries.statusMessage$"
+                    },
+                    "object_type": "definition_activity"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "categories": [
+      "category_030UV8FBB9QL555jWdW8trxGGyzWmK6cOo2"
+    ]
+  },
+  "categories": {
+    "category_030UV8FBB9QL555jWdW8trxGGyzWmK6cOo2": {
+      "unique_name": "category_030UV8FBB9QL555jWdW8trxGGyzWmK6cOo2",
+      "name": "Guest Access",
+      "title": "Guest Access",
+      "type": "basic.category",
+      "base_type": "category",
+      "category_type": "custom",
+      "object_type": "category"
+    }
+  },
+  "atomic_workflows": [
+    "definition_workflow_02L9TZH5W95870XebPF2g8kSyIYcawUvljX",
+    "definition_workflow_02OARCDO20ZDS23PwSRvz7FUHMIq3V7EaH8",
+    "definition_workflow_02OARCF4UR7IO5yokbzIcYh0kmSoFrR5QvU",
+    "definition_workflow_02OARCDQBPOCO0Hf6c9lT1vKBa6DAq0gq6e"
+  ],
+  "dependent_workflows": [
+    "definition_workflow_02L9TZH5W95870XebPF2g8kSyIYcawUvljX",
+    "definition_workflow_02OARCDO20ZDS23PwSRvz7FUHMIq3V7EaH8",
+    "definition_workflow_02OARCF4UR7IO5yokbzIcYh0kmSoFrR5QvU",
+    "definition_workflow_02OARCDQBPOCO0Hf6c9lT1vKBa6DAq0gq6e",
+    "definition_workflow_02M605GS81XN44qr4RBWrJ6Zazk7k0ArIYX"
+  ]
+}
