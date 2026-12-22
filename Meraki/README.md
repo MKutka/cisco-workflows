@@ -48,3 +48,54 @@ For each flagged guest the report shows the SSID they were authorized on and whe
 ### Tests
 
 `python3 -m unittest discover tests` runs the exported file against a simulated Meraki API. It checks the logic and wiring, not whether the Workflows engine accepts the file.
+
+## Check Networks Against a Golden Template
+
+Compares every network that has a given tag with a Meraki configuration template and reports what differs. It only reads settings and never changes anything.
+
+### Inputs
+
+| Input | Default | Meaning |
+|---|---|---|
+| Organization Name or ID | none | Organization that holds the networks and the template. A name must match exactly, including case |
+| Golden Template Name or ID | none | The configuration template that holds the golden config. A name must match exactly |
+| Network Tag | none | One tag, case-sensitive. Only networks with exactly this tag are checked |
+| Check Firewall Rules | True | Appliance layer 3 and layer 7 rules |
+| Check Switch Ports | True | Every switch, against the template's switch profile for its model |
+| Check SSIDs | False | SSID settings. See the warning below |
+
+**SSID warning:** Meraki includes Wi-Fi passwords in the SSID data. With Check SSIDs on, they are visible in the run history of the two SSID steps to anyone who can view it. The report and the workflow's own variables never hold them.
+
+### What is compared
+
+- **Layer 3 rules:** every field except the comment, and the order of the rules.
+- **Layer 7 rules:** policy, type and value. Order is ignored.
+- **Switch ports:** enabled, type, VLAN, voice VLAN, allowed VLANs, PoE, RSTP, STP guard, link negotiation and access policy type. These are the settings Meraki returns for both a profile and a switch.
+- **SSIDs:** name, state, authentication, encryption, splash page, addressing, VLANs, visibility, bandwidth limits, radio settings and RADIUS servers. An SSID that is off on both sides is skipped.
+- **Not compared:** port names, port tags, rule comments and Wi-Fi passwords.
+
+### Limits
+
+- A switch profile is for one switch model. A switch whose model has no profile is listed under Notes and its network shows as Partly checked. If a model has several profiles, the closest one is used and named.
+- Networks do not have to be bound to the template. Rules that use VLAN objects in the template may show as different when a network lists the subnet instead.
+- The template's ID is used as a network ID to read its rules and SSIDs. This is known to work but is not in Meraki's API documentation.
+- Up to 50 switches per network and fewer than 1,000 networks. A run stops after 60 minutes, so split very large tags.
+- With many networks, only the first differences per network are listed. The counts are always complete.
+
+### API calls
+
+| Step | Atomic |
+|---|---|
+| Get Organization | Meraki - Get Organization By Name or ID (sub-workflow) |
+| Get Configuration Templates | Meraki - Get Organization Config Templates |
+| Get Networks With the Tag | Meraki - Get Organization Networks |
+| Get Golden and Network Layer 3 Rules | Meraki - Get Network Appliance Firewall L3 Firewall Rules |
+| Get Golden and Network Layer 7 Rules | Meraki - Get Network Appliance Firewall L7 Firewall Rules |
+| Get Golden Switch Profiles | Meraki - Get Organization Config Template Switch Profiles |
+| Get Golden Switch Ports | Meraki - Get Organization Config Template Switch Profile Ports |
+| Get Network Switch Ports | Meraki - Get Organization Switch Ports By Switch |
+| Get Golden and Network SSIDs | Meraki - Get Network Wireless SSIDs |
+
+### Outputs
+
+`Result` holds the report. `Status Code` is 200 when everything could be read, even if differences were found, and 207 when something could not be read. `Networks Checked`, `Networks With Differences` and `Differences Found` hold the counts.
